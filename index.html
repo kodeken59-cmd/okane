@@ -490,8 +490,9 @@ dialog.lockd::backdrop{background:var(--bg)}
 const W=['日','月','火','水','木','金','土'];
 const COLORS=['#2B4BA0','#2E8B66','#E9A90F','#A8233A','#3E7CB1','#6B4E9B','#C0567B','#5B6770'];
 const OLDC={'#4c6fff':'#2B4BA0','#14b8a6':'#E9A90F','#9b6bff':'#2E8B66','#f0508c':'#C0567B','#f5b301':'#E9A90F','#22c55e':'#2E8B66','#0ea5e9':'#3E7CB1','#94a3b8':'#5B6770'};
-const APP_VERSION='5.1';
+const APP_VERSION='5.2';
 const CHANGES=[
+  {v:'5.2',d:'2026-12-03',items:['ゆうちょの窓口での引き出し（通帳）も「現金」として扱うように','アプリを始める前の入金は、記録だけ取り込むように（貯金箱に二重で入らない）','古い明細では「残高を合わせる」を出さないように','手数料・料金を「その他」に自動で分類']},
   {v:'5.1',d:'2026-12-03',items:['ゆうちょの明細で、もう計算に入っている仕送り・奨学金などの入金も、記録としてだけ取り込むように（残高と貯金箱は変えない）。帳簿と分析に収入が出る']},
   {v:'5.0',d:'2026-12-03',items:['PayPayとゆうちょの明細（CSV）も取り込めるように。どの明細かは自動で見分ける','払い方を「カード・PayPay・口座」の3つに。PayPay残高も使えるお金に入る','ATMで下ろしたお金は「現金」として、その時点で支出に数える','PayPayへのチャージやカードの引き落としは「移動」として扱い、支出に二重で数えない','ゆうちょの明細を取り込むと、残高も明細に合わせられる']},
   {v:'4.2',d:'2026-12-03',items:['「水道・光熱」のカテゴリを追加。電気・ガス・水道の明細は自動でここに分類される']},
@@ -733,7 +734,8 @@ const DICT=[
   ['hobby',['セカイドウ','ニンテンドウ','ビツクカメラ','STEAM','VALVE','NINTENDO','任天堂','PLAYSTATION','SONYNETWORK','ゲオ','GEO','TSUTAYA','アニメイト','メロンブックス','とらのあな','CLIPSTUDIO','セルシス','CELSYS','世界堂','BOOTH','PIXIV','DLSITE','カラオケ','まねきねこ','ビッグエコー','TOHOシネマズ','シネマ','映画','ヨドバシ','ビックカメラ','UNITY','タイトー','ラウンドワン','ゲームセンター']],
   ['fashion',['シマムラ','ビヨウシツ','ビョウシツ','ユニクロ','UNIQLO','ジーユー','ZARA','H&M','しまむら','ABCマート','美容院','美容室','ヘアサロン','HAIR','QBハウス','QBHOUSE','ワークマン']],
   ['phone',['アマゾンプライム','ドコモ','DOCOMO','KDDI','ソフトバンク','SOFTBANK','楽天モバイル','AHAMO','POVO','LINEMO','ワイモバイル','YMOBILE','NETFLIX','SPOTIFY','APPLECOM','ITUNES','APPLE','GOOGLE','YOUTUBE','AMAZONPRIME','プライム会費','ADOBE','OPENAI','CHATGPT','ANTHROPIC','CLAUDE','DISNEY','UNEXT','ABEMA','DAZN','ICLOUD','MICROSOFT','NHK','電気','東京電力','東京ガス','水道']],
-  ['health',['ビヨウイン','ビョウイン','ヤツキヨク','ヤッキョク','クリニツク','シカイイン','病院','クリニック','医院','歯科','薬局','調剤','整骨院']]];
+  ['health',['ビヨウイン','ビョウイン','ヤツキヨク','ヤッキョク','クリニツク','シカイイン','病院','クリニック','医院','歯科','薬局','調剤','整骨院']],
+  ['other',['手数料','テスウリヨウ','料金']]];
 const SHORT={AU:'phone',GU:'fashion',JR:'trans',GO:'trans'};
 const norm=s=>String(s||'').normalize('NFKC').toUpperCase().replace(/[\s　・･\-－‐ー_.,'’"()（）［］\[\]!！?？*＊/／\\]/g,'');
 const DICTN=DICT.map(([c,ks])=>[c,ks.map(norm)]);
@@ -1248,6 +1250,7 @@ function ppRows(rows){
       if(/ポイント/.test(w)&&!/残高|マネー/.test(w)){put({kind:'skip',dir:'out',amt:aO,why:'ポイントで支払い'});continue}
       put({kind:'out',pay:'pp',dir:'out',amt:aO});continue}
     if(/チャージ/.test(k)&&aI){
+      if(/ATM|セブン|ローソン|現金/.test(w)){put({kind:'in',pay:'pp',dir:'in',amt:aI,m:`PayPayにチャージ（${w}）`});continue}
       if(!w||/銀行|口座|ゆうちょ|バンク|BANK/i.test(w)){put({kind:'xfer',op:'charge',dir:'in',amt:aI,m:'PayPayにチャージ'});continue}
       if(/カード|クレジット/.test(w)){put({kind:'skip',dir:'in',amt:aI,why:'カードからのチャージ'});continue}
       put({kind:'in',pay:'pp',dir:'in',amt:aI,m:`PayPayにチャージ（${w}）`});continue}
@@ -1274,6 +1277,7 @@ function ybRows(rows){
       if(/JCB|ジエイシビ|ジエシビ/.test(f)){put({kind:'xfer',op:'cardpay',dir:'out',amt:aO,m:'カードの引き落とし'});continue}
       if(/ペイペイ|PAYPAY/.test(f)){put({kind:'xfer',op:'charge',dir:'out',amt:aO,m:'PayPayにチャージ'});continue}
       if(/ATM/.test(f)||f1==='カド'||(/^カド/.test(f)&&f.length<=6)){put({kind:'out',pay:'bank',dir:'out',amt:aO,cat:'cash',m:'ATMで引き出し'});continue}
+      if(/^通帳/.test(f1)){put({kind:'out',pay:'bank',dir:'out',amt:aO,cat:'cash',m:'窓口で引き出し'});continue}
       put({kind:'out',pay:'bank',dir:'out',amt:aO});continue}
     put({kind:'in',pay:'bank',dir:'in',amt:aI,fold:f});
   }
@@ -1297,6 +1301,7 @@ function matchExisting(r,used){
   return state.tx.filter(x=>x.kind===kd&&!used.has(x.id)&&!keysOf(x).length&&x.amt===r.amt&&near(x,3)).sort((a,b)=>((a.pay===r.pay)?0:1)-((b.pay===r.pay)?0:1)||dist(a)-dist(b))[0];
 }
 const shortM=m=>{const t=txt(m);return t.length>24?t.slice(0,24)+'…':t};
+const appStart=()=>{const a=state.tx.filter(x=>x.kind==='adj').map(x=>x.t);return a.length?Math.min(...a):(state.bank.at||0)};
 function buildImport(items){
   const used=new Set(),out=[];
   for(const it of items){
@@ -1305,6 +1310,7 @@ function buildImport(items){
     if(hasKey(r.key)){r.st='dup';out.push(r);continue}
     const mx=matchExisting(r,used);if(mx){used.add(mx.id);r.st='match';r.mid=mx.id;out.push(r);continue}
     if(r.kind==='in'){const g=r.src==='yb'?guessInc(r):null;
+      if(noonOf(r.d)<appStart()){r.st='hist';r.inc=g?g.i.id:null;r.why=`${g?g.i.name+'・':''}アプリを始める前の入金（残高と貯金箱には反映済み）`;out.push(r);continue}
       if(g&&g.occ&&g.i.last&&dkey(g.occ)<=g.i.last){r.st='hist';r.inc=g.i.id;r.why=`${g.i.name}（${md(g.occ)}分）・残高と貯金箱には反映済み`;out.push(r);continue}
       r.sel='i:'+(g?g.i.id:'');r.auto=!!g}
     else if(r.kind==='xfer')r.sel='x:'+r.op;
@@ -1319,7 +1325,7 @@ async function importFile(file){
   let items=null,src='';
   try{const rows=parseCSV(decodeBuf(await file.arrayBuffer()));items=ppRows(rows);src='pp';if(!items){items=ybRows(rows);src='yb'}if(!items){items=cardRows(rows);src='jcb'}}catch(e){items=null}
   if(!items||!items.length){if(box)box.innerHTML='<p class="err">明細の行が見つからなかった。JCB・PayPay・ゆうちょからダウンロードしたCSVか確認してね。</p>';return}
-  const bal=src==='yb'&&items.bal!=null?items.bal:null,balD=bal!=null?items.balD:null;
+  const bal=src==='yb'&&items.bal!=null&&(!state.bank.at||items.balD>=dkey(new Date(state.bank.at)))?items.bal:null,balD=bal!=null?items.balD:null;
   IM={src,rows:buildImport(items),name:file.name,bal,balD,syncOn:bal!=null&&(today()-pkey(balD))<=7*864e5,ppNow:''};imRender();
 }
 function imPick(k,v){const r=IM&&IM.rows[k];if(!r)return;r.sel=v;r.picked=true;if(v.startsWith('c:')||v==='uncat'){const key=mkey(r.m);if(key)IM.rows.forEach((x,n)=>{if(n!==k&&x.st==='new'&&!x.picked&&x.dir==='out'&&!String(x.sel).startsWith('x:')&&mkey(x.m)===key)x.sel=v})}imRender(true)}
@@ -1360,7 +1366,7 @@ function importCommit(){
   for(const r of IM.rows){
     if(r.st==='match'){const x=state.tx.find(q=>q.id===r.mid);if(!x)continue;addKey(x,r.key);
       if(x.kind==='out'){if(!x.memo)x.memo=shortM(r.m);if(r.pay&&x.pay!==r.pay&&!x.noEff){applyEff(x,-1);x.pay=r.pay;x.eff=payEff(r.pay,x.amt);applyEff(x,1)}}continue}
-    if(r.st==='hist'){const i=inc(r.inc);state.tx.push({id:uid(),kind:'in',amt:r.amt,name:i?i.name:'入金',inc:i?i.id:null,add:false,allocs:[],memo:shortM(r.m),d:r.d,t:noonOf(r.d),key:r.key,src:'csv',noEff:true,hist:true});n++;continue}
+    if(r.st==='hist'){const i=r.inc?inc(r.inc):null;state.tx.push({id:uid(),kind:'in',amt:r.amt,name:i?i.name:(shortM(r.m)||'入金'),inc:i?i.id:null,add:false,allocs:[],memo:shortM(r.m),d:r.d,t:noonOf(r.d),key:r.key,src:'csv',noEff:true,hist:true});n++;continue}
     if(r.st!=='new')continue;
     const t=noonOf(r.d),memo=shortM(r.m),sel=String(r.sel||'');
     if(sel.startsWith('x:')){const op=sel.slice(2),eff=op==='charge'?{bank:-r.amt,pp:r.amt}:op==='cardpay'?{bank:-r.amt,card:-r.amt}:{pp:-r.amt,bank:r.amt};addTx({kind:'xfer',op,amt:r.amt,memo,d:r.d,t,key:r.key,src:'csv',eff});n++;continue}
