@@ -293,7 +293,7 @@ dialog.sheet.tall{height:94dvh}
 .pvs{font:700 11.5px var(--go);color:var(--sub);letter-spacing:.04em;min-height:17px}
 .pvs b{color:var(--ink)}
 .pvs b.neg{color:var(--enji)}
-.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.cats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
 .cats button{border:var(--bw) solid var(--ink);border-radius:12px;padding:5px 2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:700 11px var(--go);background:var(--card);line-height:1.25}
 .cats button i{display:block;width:10px;height:10px;border-radius:3px;margin:2px auto 5px}
 .cats button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -489,8 +489,9 @@ dialog.lockd::backdrop{background:var(--bg)}
 const W=['日','月','火','水','木','金','土'];
 const COLORS=['#2B4BA0','#2E8B66','#E9A90F','#A8233A','#3E7CB1','#6B4E9B','#C0567B','#5B6770'];
 const OLDC={'#4c6fff':'#2B4BA0','#14b8a6':'#E9A90F','#9b6bff':'#2E8B66','#f0508c':'#C0567B','#f5b301':'#E9A90F','#22c55e':'#2E8B66','#0ea5e9':'#3E7CB1','#94a3b8':'#5B6770'};
-const APP_VERSION='4.1';
+const APP_VERSION='4.2';
 const CHANGES=[
+  {v:'4.2',d:'2026-12-03',items:['「水道・光熱」のカテゴリを追加。電気・ガス・水道の明細は自動でここに分類される']},
   {v:'4.1',d:'2026-12-02',items:['ホーム画面のアプリとして完成。アイコンからすぐ立ち上がり、ネットがなくても動く','新しい版が出ると、画面の上に「アップデートがあります」が出る','開くときのロック（Face ID・4桁の番号）を設定から使える','バックアップをしばらくしていないと、お知らせが出る','設定ファイルから始められるように。銀行の名前も設定で変えられる']},
   {v:'4.0',d:'2026-12-02',items:['通帳・帳簿のデザインに一新','お店の名前からカテゴリを自動で選ぶ（直すと覚える）','JCBの明細CSVを取り込める（手で記録した分とは自動で照合）']}];
 const BK=()=>((typeof state!=='undefined'&&state&&state.bankName)||'').trim();
@@ -528,7 +529,7 @@ const IC={
 const CATS=[
   {id:'food',name:'食費',color:'#2B4BA0'},{id:'eat',name:'外食',color:'#A8233A'},{id:'cafe',name:'カフェ・おやつ',sn:'カフェ',color:'#8A5A2B'},{id:'daily',name:'日用品',color:'#2E8B66'},
   {id:'trans',name:'交通',color:'#3E7CB1'},{id:'study',name:'学業・本',color:'#6B4E9B'},{id:'hobby',name:'趣味',color:'#C0567B'},{id:'fashion',name:'服・美容',color:'#B07A10'},
-  {id:'phone',name:'通信・サブスク',sn:'通信',color:'#2F6F7A'},{id:'social',name:'交際',color:'#E9A90F'},{id:'health',name:'医療',color:'#5E8C31'},{id:'other',name:'その他',color:'#8B8A85'}];
+  {id:'phone',name:'通信・サブスク',sn:'通信',color:'#2F6F7A'},{id:'util',name:'水道・光熱',sn:'光熱',color:'#56707F'},{id:'social',name:'交際',color:'#E9A90F'},{id:'health',name:'医療',color:'#5E8C31'},{id:'other',name:'その他',color:'#8B8A85'}];
 const UNKNOWN={id:'unknown',name:'使途不明',color:'#5A5A5A'};
 const catOf=id=>CATS.find(c=>c.id===id)||(id==='unknown'?UNKNOWN:CATS[CATS.length-1]);
 const $=id=>document.getElementById(id);
@@ -720,6 +721,7 @@ const DICT=[
   ['food',['ヨシノヤ','セイユウ','ギヨウムスーパー','ギョウムスーパー','セイキヨウ','セイキョウ','COOP','ライフコーポレーション','オーケー','セブンイレブン','7ELEVEN','SEVENELEVEN','ローソン','LAWSON','ファミリーマート','FAMILYMART','ファミマ','ミニストップ','デイリーヤマザキ','イオン','AEON','西友','SEIYU','マルエツ','ヨークマート','ヨークベニマル','ベルク','オーケーストア','業務スーパー','まいばすけっと','イトーヨーカドー','ライフ','カスミ','ヤオコー','とりせん','スーパー','コンビニ','NEWDAYS','ニューデイズ','コープ']],
   ['eat',['スキヤ','マツヤ','マルガメ','ヒダカヤ','オウシヨウ','オウショウ','オオトヤ','ヤヨイケン','ナカウ','サイゼリヤ','スシロー','クラズシ','ハマズシ','ガスト','ジヨナサン','デニーズ','ロツテリア','マクドナルド','MCDONALD','すき家','吉野家','松屋','サイゼリヤ','ガスト','スシロー','くら寿司','はま寿司','丸亀製麺','日高屋','ココイチ','COCO壱','モスバーガー','ケンタッキー','KFC','バーミヤン','王将','大戸屋','やよい軒','なか卯','ラーメン','食堂','レストラン','UBEREATS','ウーバーイーツ','出前館','ロッテリア','バーガーキング','焼肉','居酒屋','ジョナサン','デニーズ','ステーキ']],
   ['cafe',['スタバ','スターバックス','STARBUCKS','ドトール','DOUTOR','タリーズ','TULLYS','コメダ','エクセルシオール','ミスタードーナツ','ミスド','サンマルク','ゴンチャ','カフェ','CAFE','COFFEE','珈琲','サーティワン','シャトレーゼ']],
+  ['util',['水道','スイドウ','上下水道','ジヨウゲスイドウ','電力','デンリヨク','デンリョク','TEPCO','エナジーパートナー','でんき','電気料金','LOOOP','ガス','トウキヨウガス','トウキョウガス','プロパン','LPガス','都市ガス','光熱']],
   ['daily',['ムジルシ','ドンキ','マツモトキヨシ','マツキヨ','ウエルシア','ツルハ','サンドラッグ','ダイソー','DAISO','セリア','キャンドゥ','無印良品','MUJI','ニトリ','ドンキホーテ','カインズ','コーナン','ロフト','LOFT','ハンズ','ココカラファイン','スギ薬局','クリエイト','ドラッグ']],
   ['trans',['トウブ','ケイセイ','トエイ','トウキヨウメトロ','トウキョウメトロ','ジエイアール','ジェイアール','JRE','エキネツト','モバイルSUICA','SUICA','PASMO','JR東日本','東日本旅客鉄道','JR北海道','東武','京成','つくばエクスプレス','首都圏新都市','東京メトロ','都営','タクシー','TAXI','ETC','新幹線','エクスプレス予約','バス','JAL','日本航空','ANA','全日空','PEACH','ピーチ','JETSTAR','ジェットスター','スカイマーク','SKYMARK','AIRDO','エアドゥ','ENEOS','出光','パーキング']],
   ['study',['キノクニヤ','マルゼン','サンセイドウ','ジユンクドウ','ジュンクドウ','ダイガク','紀伊國屋','紀伊国屋','KINOKUNIYA','丸善','ジュンク堂','三省堂','書店','BOOKS','UDEMY','TOEIC','英検','生協','大学']],
