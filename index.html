@@ -490,8 +490,9 @@ dialog.lockd::backdrop{background:var(--bg)}
 const W=['日','月','火','水','木','金','土'];
 const COLORS=['#2B4BA0','#2E8B66','#E9A90F','#A8233A','#3E7CB1','#6B4E9B','#C0567B','#5B6770'];
 const OLDC={'#4c6fff':'#2B4BA0','#14b8a6':'#E9A90F','#9b6bff':'#2E8B66','#f0508c':'#C0567B','#f5b301':'#E9A90F','#22c55e':'#2E8B66','#0ea5e9':'#3E7CB1','#94a3b8':'#5B6770'};
-const APP_VERSION='5.0';
+const APP_VERSION='5.1';
 const CHANGES=[
+  {v:'5.1',d:'2026-12-03',items:['ゆうちょの明細で、もう計算に入っている仕送り・奨学金などの入金も、記録としてだけ取り込むように（残高と貯金箱は変えない）。帳簿と分析に収入が出る']},
   {v:'5.0',d:'2026-12-03',items:['PayPayとゆうちょの明細（CSV）も取り込めるように。どの明細かは自動で見分ける','払い方を「カード・PayPay・口座」の3つに。PayPay残高も使えるお金に入る','ATMで下ろしたお金は「現金」として、その時点で支出に数える','PayPayへのチャージやカードの引き落としは「移動」として扱い、支出に二重で数えない','ゆうちょの明細を取り込むと、残高も明細に合わせられる']},
   {v:'4.2',d:'2026-12-03',items:['「水道・光熱」のカテゴリを追加。電気・ガス・水道の明細は自動でここに分類される']},
   {v:'4.1',d:'2026-12-02',items:['ホーム画面のアプリとして完成。アイコンからすぐ立ち上がり、ネットがなくても動く','新しい版が出ると、画面の上に「アップデートがあります」が出る','開くときのロック（Face ID・4桁の番号）を設定から使える','バックアップをしばらくしていないと、お知らせが出る','設定ファイルから始められるように。銀行の名前も設定で変えられる']},
@@ -1304,7 +1305,7 @@ function buildImport(items){
     if(hasKey(r.key)){r.st='dup';out.push(r);continue}
     const mx=matchExisting(r,used);if(mx){used.add(mx.id);r.st='match';r.mid=mx.id;out.push(r);continue}
     if(r.kind==='in'){const g=r.src==='yb'?guessInc(r):null;
-      if(g&&g.occ&&g.i.last&&dkey(g.occ)<=g.i.last){r.st='known';r.why=`${g.i.name}（${md(g.occ)}分は記録済み）`;out.push(r);continue}
+      if(g&&g.occ&&g.i.last&&dkey(g.occ)<=g.i.last){r.st='hist';r.inc=g.i.id;r.why=`${g.i.name}（${md(g.occ)}分）・残高と貯金箱には反映済み`;out.push(r);continue}
       r.sel='i:'+(g?g.i.id:'');r.auto=!!g}
     else if(r.kind==='xfer')r.sel='x:'+r.op;
     else if(r.cat){r.sel='c:'+r.cat;r.auto=true}
@@ -1331,22 +1332,23 @@ function imOpts(r){
 function imRender(keep){
   const b=sheet.querySelector('.sh-b');if(!b||!IM)return;const sc=b.scrollTop;
   const sy=sheet.querySelector('[name=ybSync]');if(sy)IM.syncOn=sy.checked;const pe=sheet.querySelector('[name=ppNow]');if(pe)IM.ppNow=pe.value;
-  const R=IM.rows,nw=R.filter(r=>r.st==='new'),mt=R.filter(r=>r.st==='match'),dp=R.filter(r=>r.st==='dup'),sk=R.filter(r=>r.st==='skip'||r.st==='known');
+  const R=IM.rows,nw=R.filter(r=>r.st==='new'),hs=R.filter(r=>r.st==='hist'),mt=R.filter(r=>r.st==='match'),dp=R.filter(r=>r.st==='dup'),sk=R.filter(r=>r.st==='skip');
   const un=nw.filter(r=>r.sel==='uncat').length,SRC={jcb:'JCBのカード明細',pp:'PayPayの取引履歴',yb:'ゆうちょの入出金明細'};
   const outT=sum(nw.filter(r=>r.dir==='out'&&!String(r.sel).startsWith('x:')),r=>r.amt);
   const dt=r=>`<span class="dt">${pkey(r.d).getMonth()+1}/${pkey(r.d).getDate()}<small>${W[pkey(r.d).getDay()]}</small></span>`;
   const am=r=>r.dir==='in'?'+'+fmtN(r.amt):(r.amt<0?'+'+fmtN(-r.amt):fmtN(-r.amt));
   let h=`<p class="hint" style="margin:0 4px 10px;text-align:center"><b style="color:var(--ink)">${SRC[IM.src]}</b>として読み込んだ</p>`;
-  h+=`<div class="kp"><div><small>新しい明細</small><b class="n">${nw.length}件</b><em>支出 ${yen(outT)}</em></div><div><small>記録と一致</small><b class="n">${mt.length}件</b><em>取り込まない</em></div><div><small>取り込み済み</small><b class="n">${dp.length}件</b><em>前に取り込んだ分</em></div></div>`;
+  h+=`<div class="kp"><div><small>新しい明細</small><b class="n">${nw.length+hs.length}件</b><em>支出 ${yen(outT)}</em></div><div><small>記録と一致</small><b class="n">${mt.length}件</b><em>取り込まない</em></div><div><small>取り込み済み</small><b class="n">${dp.length}件</b><em>前に取り込んだ分</em></div></div>`;
   if(IM.bal!=null)h+=`<div class="grp" style="margin-top:12px">${FR(`${esc(bankBal())}を明細に合わせる`,`<input type="checkbox" class="switch" name="ybSync"${IM.syncOn?' checked':''}>`,{small:`明細の最後の残高 ${yen(IM.bal)}（${md(pkey(IM.balD))}時点）`})}</div>`;
   if(needPPAt())h+=`<div class="grp" style="margin-top:12px">${FR('今のPayPay残高',yenIn('ppNow',esc(IM.ppNow||''),'imPP','必須'),{for:'imPP',small:'PayPayアプリのホームに出ている額'})}</div>`;
   if(nw.length){h+=`<p class="hint" style="margin:12px 4px 8px">${un?`未分類が${un}件。選ぶとお店の名前を覚えて、次からは自動になる。`:'種類は全部決まってる。直したいところだけ変えてね。'}「移動」はお金の置き場所が変わっただけなので、支出に数えない。</p><div class="card">${nw.map(r=>{const k=R.indexOf(r),x=String(r.sel).startsWith('x:');return `<div class="imr${x?' m':''}">${dt(r)}<span><b>${esc(shortM(r.m)||'（名前なし）')}</b><select data-im="${k}" class="${r.sel==='uncat'?'w':''}" aria-label="種類">${imOpts(r)}</select></span><span class="am n${r.dir==='in'?' in':''}">${am(r)}</span></div>`}).join('')}</div>`}
+  if(hs.length){h+=`<div class="gl">記録だけ入れる（残高・貯金箱は変えない）</div><div class="card">${hs.map(r=>`<div class="imr m">${dt(r)}<span><b>${esc(shortM(r.m))}</b><small style="color:var(--sub);font-size:11.5px">${esc(r.why||'')}</small></span><span class="am n in">${am(r)}</span></div>`).join('')}</div>`}
   if(mt.length){h+=`<div class="gl">記録済みと一致（取り込まない）</div><div class="card">${mt.map(r=>{const x=state.tx.find(q=>q.id===r.mid);const nm=x?(x.kind==='out'?(x.memo||catOf(x.cat).name):x.kind==='in'?(x.name||'入金'):'移動'):'';return `<div class="imr m">${dt(r)}<span><b>${esc(shortM(r.m))}</b><small style="color:var(--sub);font-size:11.5px">→ ${esc(nm)}${x&&x.kind==='out'&&x.pay!==r.pay&&r.pay?`（払い方を${PAYN[r.pay]}に直す）`:''}</small></span><span class="am n">${am(r)}</span></div>`}).join('')}</div>`}
   if(sk.length){h+=`<div class="gl">取り込まないもの</div><div class="card">${sk.map(r=>`<div class="imr m">${dt(r)}<span><b>${esc(shortM(r.m))}</b><small style="color:var(--sub);font-size:11.5px">${esc(r.why||'')}</small></span><span class="am n">${am(r)}</span></div>`).join('')}</div>`}
-  if(!nw.length&&!mt.length)h+='<p class="empty">新しい明細はなかった（全部取り込み済み）</p>';
+  if(!nw.length&&!mt.length&&!hs.length)h+='<p class="empty">新しい明細はなかった（全部取り込み済み）</p>';
   b.innerHTML=h+'<p class="err" id="shErr"></p>';if(keep)b.scrollTop=sc;
   let ft=sheet.querySelector('.sh-f');if(!ft){ft=document.createElement('footer');ft.className='sh-f';sheet.querySelector('.sh').appendChild(ft)}
-  ft.innerHTML=nw.length||mt.length||IM.bal!=null?`<button type="submit" class="big">${nw.length?`${nw.length}件を取り込む`:mt.length?'照合を保存する':'残高を合わせる'}</button>`:`<button type="button" class="big alt" data-act="close">閉じる</button>`;
+  ft.innerHTML=nw.length||hs.length||mt.length||IM.bal!=null?`<button type="submit" class="big">${nw.length+hs.length?`${nw.length+hs.length}件を取り込む`:mt.length?'照合を保存する':'残高を合わせる'}</button>`:`<button type="button" class="big alt" data-act="close">閉じる</button>`;
 }
 function importCommit(){
   if(!IM)return closeSheet();
@@ -1358,6 +1360,7 @@ function importCommit(){
   for(const r of IM.rows){
     if(r.st==='match'){const x=state.tx.find(q=>q.id===r.mid);if(!x)continue;addKey(x,r.key);
       if(x.kind==='out'){if(!x.memo)x.memo=shortM(r.m);if(r.pay&&x.pay!==r.pay&&!x.noEff){applyEff(x,-1);x.pay=r.pay;x.eff=payEff(r.pay,x.amt);applyEff(x,1)}}continue}
+    if(r.st==='hist'){const i=inc(r.inc);state.tx.push({id:uid(),kind:'in',amt:r.amt,name:i?i.name:'入金',inc:i?i.id:null,add:false,allocs:[],memo:shortM(r.m),d:r.d,t:noonOf(r.d),key:r.key,src:'csv',noEff:true,hist:true});n++;continue}
     if(r.st!=='new')continue;
     const t=noonOf(r.d),memo=shortM(r.m),sel=String(r.sel||'');
     if(sel.startsWith('x:')){const op=sel.slice(2),eff=op==='charge'?{bank:-r.amt,pp:r.amt}:op==='cardpay'?{bank:-r.amt,card:-r.amt}:{pp:-r.amt,bank:r.amt};addTx({kind:'xfer',op,amt:r.amt,memo,d:r.d,t,key:r.key,src:'csv',eff});n++;continue}
