@@ -523,8 +523,9 @@ dialog.lockd::backdrop{background:var(--bg)}
 const W=['日','月','火','水','木','金','土'];
 const COLORS=['#2B4BA0','#2E8B66','#E9A90F','#A8233A','#3E7CB1','#6B4E9B','#C0567B','#5B6770'];
 const OLDC={'#4c6fff':'#2B4BA0','#14b8a6':'#E9A90F','#9b6bff':'#2E8B66','#f0508c':'#C0567B','#f5b301':'#E9A90F','#22c55e':'#2E8B66','#0ea5e9':'#3E7CB1','#94a3b8':'#5B6770'};
-const APP_VERSION='6.1';
+const APP_VERSION='6.1.1';
 const CHANGES=[
+  {v:'6.1.1',d:'2026-12-04',items:['学費の箱に多く移していた分を直した（31.1万→14万。差の17.1万は使えるお金に戻る）','JCBの未払いに、12/3の繰り上げ返済（38,710円）を反映した（101,318円→62,608円）']},
   {v:'6.1',d:'2026-12-04',items:['ホームを大事な順に並べ直した：今月の自由・お知らせ・今月の支出（払い方ごと）・貯金・最近の記録','いちばん上は「今月の自由 あと◯円」。自由は毎月4.5万で固定（くりこし・前借りはやめた）','月が替わると「先月の余り（入ったお金 − 積み立て − 使った）」を自由貯金で精算するお知らせが出る','新しい貯金箱「自由貯金」。大きな買い物や旅行の予算に使う','カードは「月の目安（枠の半分）まであといくら」を表示','今日つかえる・お金の内訳・ペースのグラフ・カードの詳細は「お金」タブ（前の計画タブ）へ','学費への積み立てを月3.3万に。学費の箱へ14万を移すお知らせを1回だけ出す','仕送りのときの「余りを貯金箱へ」はオフにした（精算と重なるため）']},
   {v:'6.0',d:'2026-12-04',items:['カードを2枚以上登録できるように（PayPayカード対応）。カードごとに未払い・引き落とし日・枠を管理する','カードの残り枠を表示。少なくなったら、いつ振り込めばいいかをお知らせ','「今月の自由に使えるお金」を追加。月4.5万の予算で、余りはくりこし、足りない月は1か月分まで前借りできる','計画タブに「今年のバイト収入」。140万・150万のラインまであといくらかと、年末までの見込みを出す','PayPayの青い画面（PayPayクレジット）で払った分は、取り込むとPayPayカードの支払いになる','TUSダイニングを食費、カラオケを趣味、Uber Eatsを外食に直した','記録画面で払い方を切り替えられないことがあったのを直した']},
   {v:'5.2',d:'2026-12-03',items:['ゆうちょの窓口での引き出し（通帳）も「現金」として扱うように','アプリを始める前の入金は、記録だけ取り込むように（貯金箱に二重で入らない）','古い明細では「残高を合わせる」を出さないように','手数料・料金を「その他」に自動で分類']},
@@ -608,7 +609,7 @@ function newCard(id,name,kind){return {id,name,kind:kind||'other',day:null,close
 function DEF(){
   return {v:3,rev:0,onboarded:false,
     bank:{amount:null,at:null,est:false},cards:[newCard('c1','クレジットカード','jcb')],pp:{amount:0,at:null},
-    budget:{on:true,amount:45000,cats:BUD_CATS.slice(),start:(t=>`${t.getFullYear()}-${pad(t.getMonth()+1)}`)(today()),fund:'fz',settled:{}},jobCap:{soft:1400000,hard:1500000},mig:{v6:true,v61:true,lump1:true},
+    budget:{on:true,amount:45000,cats:BUD_CATS.slice(),start:(t=>`${t.getFullYear()}-${pad(t.getMonth()+1)}`)(today()),fund:'fz',settled:{}},jobCap:{soft:1400000,hard:1500000},mig:{v6:true,v61:true,lump1:true,fix1204:true},
     buffer:10000,sweep:true,sweepTo:null,lastPay:'card',payPref:'card',lastCat:'food',merchants:{},lastImport:null,lastBackup:null,
     bankName:'',
     funds:[
@@ -668,6 +669,14 @@ function fill(s){
     for(const i of o.incomes){if(!i.use||!i.job||!hasSched(i)||!isKey(i.last||''))continue;const deps=o.tx.filter(x=>x.kind==='in'&&x.inc===i.id&&isKey(x.d)).map(x=>x.d).sort();if(!deps.length)continue;
       const ld=pkey(deps[deps.length-1]),occs=incOcc(i,addDays(ld,-12),addDays(ld,12)).sort((a,b)=>Math.abs(a-ld)-Math.abs(b-ld));if(!occs.length)continue;const nk=dkey(occs[0]);if(i.last>nk&&pkey(i.last)-pkey(nk)<70*864e5)i.last=nk}
     o.sweep=false}
+  if(!o.mig.fix1204){o.mig.fix1204=true;
+    // 2026-12-04 一回だけの修正：学費へ多く移した分（31.1万→14万）と、残高合わせで抜けた繰り上げ返済
+    const mv=o.tx.find(x=>x.id==='ydjof8725c2'&&x.kind==='move'&&x.op==='in'&&x.amt===311000);
+    if(mv&&!o.mig.lump1){const f=o.funds.find(q=>q.id===mv.fund),dd=mv.amt-LUMP1;
+      if(f&&(f.amount||0)>=dd){f.amount-=dd;mv.amt=LUMP1;if(mv.eff&&mv.eff.funds)mv.eff.funds[mv.fund]=LUMP1;mv.lump=true;o.mig.lump1=true}}
+    const jc=o.cards.find(c=>c.id==='c1'),cp=o.tx.find(x=>x.id==='349l9o8tudt'&&x.kind==='xfer'&&x.op==='cardpay');
+    if(jc&&cp&&jc.at===1796352267249&&(jc.amount||0)>=cp.amt){jc.amount-=cp.amt;jc.at=Date.now();
+      if(o.bank.amount!=null)o.tx.push({id:uid(),t:Date.now(),d:dkey(today()),kind:'adj',bank:o.bank.amount,card:sum(o.cards,c=>c.amount||0),noEff:true})}}
   if(o.budget.fund&&!o.funds.some(f=>f.id===o.budget.fund))o.budget.fund=null;
   return o;
 }
@@ -1899,7 +1908,7 @@ document.addEventListener('keydown',e=>{if(!SH||SH.kind!=='add'||!AD)return;if(e
 
 go(location.hash.slice(1));
 renderAll();
-if(bootRaw&&state&&state.onboarded&&!(bootRaw.mig&&bootRaw.mig.v61))saveLocal();bootRaw=null;
+if(bootRaw&&state&&state.onboarded&&!(bootRaw.mig&&bootRaw.mig.v61&&bootRaw.mig.fix1204))saveLocal();bootRaw=null;
 connect();
 try{const fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap';fl.onload=()=>{redrawCharts()};document.head.appendChild(fl)}catch(e){}
 }
