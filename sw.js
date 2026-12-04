@@ -1,7 +1,7 @@
 // つかえるお金：オフラインで動かすための仕組み
 // アプリ本体を端末に保存しておき、すぐ起動する。新しい版はバックグラウンドで受け取り、
 // 画面の「更新する」を押したときに切り替える。
-const VERSION='6.1.1';
+const VERSION='6.2.0';
 const CACHE = 'tsukaeru-okane-' + VERSION;
 const FONT_CACHE = 'tsukaeru-okane-fonts';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];

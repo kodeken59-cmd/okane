@@ -422,6 +422,21 @@ dialog.lockd::backdrop{background:var(--bg)}
 .lockv .lnk.dng{color:var(--enji)}
 .lockv .note{font:700 13px/1.75 var(--go);color:var(--ink);background:var(--card);border:var(--bw) solid var(--ink);border-radius:14px;padding:14px 16px;margin:4px 0 14px;text-align:left}
 .lockv.cover .msg,.lockv.cover .dots4,.lockv.cover .pad,.lockv.cover .face,.lockv.cover .lnk{visibility:hidden}
+.hpQ{position:sticky;top:-8px;z-index:2;background:var(--bg);padding:2px 0 8px;margin:0 0 2px}
+.hpQ input{width:100%;min-height:44px;border:var(--bw) solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink);padding:0 14px;font:500 15px var(--go)}
+.hpR{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--hair)}.hpR:last-child{border-bottom:0}
+.hpN{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:800 14px var(--min)}
+.hpRT{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.hpRT b{font:800 15px/1.35 var(--min)}.hpRT small{color:var(--sub);font:700 12px/1.4 var(--go)}
+.hpGL{margin-bottom:6px}.hpS{border-bottom:1px solid var(--hair);scroll-margin-top:70px}.hpS:last-child{border-bottom:0}.hpS[open]{background:var(--card)}.hpS summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;min-height:54px}
+.hpS summary::-webkit-details-marker{display:none}.hpS summary>i{flex:none;width:9px;height:9px;border-radius:50%}
+.hpS summary::after{content:'＋';margin-left:auto;color:var(--sub);font-weight:700;flex:none}.hpS[open] summary::after{content:'−'}
+.hpS>div{padding:2px 16px 14px;font-size:14px;line-height:1.75;border-top:1px solid var(--hair)}
+.hpS>div p{margin:10px 0 6px}.hpS ol,.hpS ul{margin:8px 0;padding-left:1.35em}.hpS li{margin:3px 0}.hpS li::marker{color:var(--sub)}
+.hpS>div p.hpSub{font:700 12px var(--go);color:var(--sub);margin:12px 0 2px;letter-spacing:.06em}
+.hpTip{margin:10px 0;padding:8px 12px;border-left:3px solid var(--ai);background:var(--card2);border-radius:0 10px 10px 0;font-size:13px;line-height:1.65}.hpTip.w{border-left-color:var(--enji)}.hpTg{display:block;font:800 11px var(--go);letter-spacing:.12em;color:var(--ai);margin-bottom:1px}.hpTip.w .hpTg{color:var(--enji)}
+.hpS>div p.hpF{background:var(--card2);border-radius:10px;padding:10px 12px;font:600 13.5px/1.9 var(--go)}
+.hpA{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hpLk{text-align:center;margin:14px 0 2px}.hpLk button{color:var(--ai);font:700 13px var(--go);min-height:40px;padding:0 12px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -431,7 +446,7 @@ dialog.lockd::backdrop{background:var(--bg)}
 
 <!-- ホーム -->
 <section class="view" id="v-home" aria-label="ホーム">
-  <div class="vh"><div><div class="d" id="hDate"></div><h1>つかえるお金</h1></div><button class="ib" data-act="settings" aria-label="設定"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></button></div>
+  <div class="vh"><div><div class="d" id="hDate"></div><h1>つかえるお金</h1></div><div class="acts"><button class="ib" data-act="help" aria-label="使い方"><svg class="i" viewBox="0 0 24 24"><path d="M12 6.6C10 5.1 7.1 4.6 4 5.1v13c3.1-.5 6 0 8 1.5 2-1.5 4.9-2 8-1.5v-13c-3.1-.5-6 0-8 1.5z"/><path d="M12 6.6v13"/></svg></button><button class="ib" data-act="settings" aria-label="設定"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></button></div></div>
   <section class="hero" aria-label="今月の財布">
     <div class="h-k"><span id="hKl">今月の自由 あと</span><button data-act="hero-info" aria-label="くわしく">?</button></div>
     <div class="h-num n"><span class="y">¥</span><span id="hNum">—</span></div>
@@ -523,8 +538,9 @@ dialog.lockd::backdrop{background:var(--bg)}
 const W=['日','月','火','水','木','金','土'];
 const COLORS=['#2B4BA0','#2E8B66','#E9A90F','#A8233A','#3E7CB1','#6B4E9B','#C0567B','#5B6770'];
 const OLDC={'#4c6fff':'#2B4BA0','#14b8a6':'#E9A90F','#9b6bff':'#2E8B66','#f0508c':'#C0567B','#f5b301':'#E9A90F','#22c55e':'#2E8B66','#0ea5e9':'#3E7CB1','#94a3b8':'#5B6770'};
-const APP_VERSION='6.1.1';
+const APP_VERSION='6.2';
 const CHANGES=[
+  {v:'6.2',d:'2026-12-04',items:['使い方のページを追加。ホーム右上の本のマークか、設定の「使い方」から開ける','全部の機能を「ふだんの操作・画面の見方・お金の仕組み・設定とデータ・困ったとき」に分けて、押すと開いて読める','「探す」で言葉から調べられる。各項目のボタンから、その画面にそのまま飛べる','財布・カード・明細・残高合わせなどの画面の下にも「使い方を見る」を置いた']},
   {v:'6.1.1',d:'2026-12-04',items:['学費の箱に多く移していた分を直した（31.1万→14万。差の17.1万は使えるお金に戻る）','JCBの未払いに、12/3の繰り上げ返済（38,710円）を反映した（101,318円→62,608円）']},
   {v:'6.1',d:'2026-12-04',items:['ホームを大事な順に並べ直した：今月の自由・お知らせ・今月の支出（払い方ごと）・貯金・最近の記録','いちばん上は「今月の自由 あと◯円」。自由は毎月4.5万で固定（くりこし・前借りはやめた）','月が替わると「先月の余り（入ったお金 − 積み立て − 使った）」を自由貯金で精算するお知らせが出る','新しい貯金箱「自由貯金」。大きな買い物や旅行の予算に使う','カードは「月の目安（枠の半分）まであといくら」を表示','今日つかえる・お金の内訳・ペースのグラフ・カードの詳細は「お金」タブ（前の計画タブ）へ','学費への積み立てを月3.3万に。学費の箱へ14万を移すお知らせを1回だけ出す','仕送りのときの「余りを貯金箱へ」はオフにした（精算と重なるため）']},
   {v:'6.0',d:'2026-12-04',items:['カードを2枚以上登録できるように（PayPayカード対応）。カードごとに未払い・引き落とし日・枠を管理する','カードの残り枠を表示。少なくなったら、いつ振り込めばいいかをお知らせ','「今月の自由に使えるお金」を追加。月4.5万の予算で、余りはくりこし、足りない月は1か月分まで前借りできる','計画タブに「今年のバイト収入」。140万・150万のラインまであといくらかと、年末までの見込みを出す','PayPayの青い画面（PayPayクレジット）で払った分は、取り込むとPayPayカードの支払いになる','TUSダイニングを食費、カラオケを趣味、Uber Eatsを外食に直した','記録画面で払い方を切り替えられないことがあったのを直した']},
@@ -1176,7 +1192,7 @@ function openSheet(kind,p={}){
   if(typeof LKS!=='undefined'&&LKS.shown)return;
   SH={kind,p};const b=B[kind](p);
   sheet.className='sheet'+(b.tall?' tall':'');
-  sheet.innerHTML=`<form class="sh" novalidate autocomplete="off"><div class="grab"></div><header class="sh-h"><button type="button" class="l" data-act="close">${b.left||'閉じる'}</button><h2 id="shT" tabindex="-1" autofocus>${esc(b.title)}</h2>${b.right?`<button type="submit" class="r">${b.right}</button>`:'<span></span>'}</header><div class="sh-b">${b.body}<p class="err" id="shErr"></p></div>${b.foot?`<footer class="sh-f">${b.foot}</footer>`:''}</form>`;
+  sheet.innerHTML=`<form class="sh" novalidate autocomplete="off"><div class="grab"></div><header class="sh-h"><button type="button" class="l" data-act="close">${b.left||'閉じる'}</button><h2 id="shT" tabindex="-1" autofocus>${esc(b.title)}</h2>${b.right?`<button type="submit" class="r">${b.right}</button>`:'<span></span>'}</header><div class="sh-b">${b.body}${kind!=='help'&&HELPK[kind]?helpLink(HELPK[kind]):''}<p class="err" id="shErr"></p></div>${b.foot?`<footer class="sh-f">${b.foot}</footer>`:''}</form>`;
   if(!sheet.open){try{sheet.showModal()}catch(e){sheet.setAttribute('open','')}}
   document.body.classList.add('lock');
   if(b.after)b.after();
@@ -1281,6 +1297,204 @@ function adSave(more){
   closeSheet();commit();toast(a.op==='in'?`${f.name}に${yen(amt)}入れた`:a.op==='out'?`${f.name}から${yen(amt)}出した`:`${f.name}から${yen(amt)}支払った`,true);
 }
 
+/* ----- 使い方 ----- */
+const HELPK={budget:'wallet',import:'imp',reconcile:'rc',cards:'card',job:'job',info:'free',fund:'fund',fundEdit:'fund',incEdit:'inc',billEdit:'bill',taskEdit:'task',settings:'set',backup:'bk',restore:'bk',lock:'lock'};
+const helpLink=sec=>`<div class="hpLk"><button type="button" data-act="help" data-v="${esc(sec)}">？ 使い方を見る</button></div>`;
+function helpNorm(s){return String(s||'').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/\s+/g,'')}
+function helpData(){
+  const bk=esc(BK()||'口座'),B0=state.budget||{},bamt=yen(B0.amount||0),bc=(B0.cats||[]).map(id=>esc(catOf(id).sn||catOf(id).name)).join('・')||'なし',buf=yen(state.buffer||0);
+  const cardsTxt=state.cards.map(c=>esc(cardNm(c))).join('・')||'カード';
+  const fz=B0.fund?fund(B0.fund):null,jc=state.jobCap||{soft:1400000,hard:1500000};
+  const rules=[];for(const i of state.incomes)for(const r of i.rules||[]){const f=fund(r.fund);if(f)rules.push(`${esc(i.name)} → ${esc(f.name)}へ${r.type==='all'?'全額':yen(r.amount)}`)}
+  const fl=state.funds.map(f=>{const d=f.loan?'奨学金の返済用。卒業後の返還にそなえる':fz&&f.id===fz.id?'毎月の余りが入る。旅行や大きな買い物の予算':/学費/.test(f.name||'')?'積み立てと奨学金が自動で入る。引き落とされたら「支払った」':(f.note||'');return `<li><b>${esc(f.name)}</b>${d?'：'+esc(d):''}</li>`}).join('');
+  const rcCards=state.cards.map(c=>`<li><b>${esc(cardNm(c))}</b>：${c.kind==='jcb'?'MyJCBの「ご利用可能額」にある「○○円利用」':c.kind==='paypay'?'PayPayアプリのPayPayカードの確定分＋未確定分':'カード会社のアプリの未払いの合計'}</li>`).join('');
+  const A=(act,label,ex='')=>`<button type="button" class="pill alt" data-act="${act}"${ex}>${label}</button>`;
+  const Tb=(tab,label)=>`<button type="button" class="pill alt" data-tab="${tab}">${label}</button>`;
+  const tip=s=>`<div class="hpTip"><b class="hpTg">ポイント</b>${s}</div>`,warn=s=>`<div class="hpTip w"><b class="hpTg">注意</b>${s}</div>`;
+  return [
+  {g:'ふだんの操作',c:'var(--ink)',items:[
+    {id:'rec',t:'使ったお金を記録する',s:'下の真ん中の＋',k:'支出 記録 入力 カテゴリ 払い方 続けて 日付 お店',
+     b:`<ol><li>下の真ん中の<b>＋</b>を押す</li><li>金額をキーで入れる</li><li>カテゴリを選ぶ（お店の名前を入れると自動で選ぶ。直すと覚える）</li><li>払い方を選んで<b>記録する</b></li></ol>
+<ul><li>払い方：${cardsTxt}／PayPay／口座。最初に選ばれる払い方は設定で変えられる</li><li>日付は「今日」「昨日」か、日付を選ぶ</li><li>何件も入れるときは<b>続けて入力</b></li></ul>
+${tip('<b>現金は記録しなくていい。</b>ATMで下ろしたお金は、その時点で使ったお金として数えてる')}
+${tip(`JCB・PayPay・${bk}で払った分は、あとで明細を取り込めば入る。手で入れた分とは自動で照合するから二重にならない`)}
+${warn('PayPayカードを<b>PayPayアプリの外</b>で使った分（Suicaへのチャージ・QUICPay・カードそのもの）は明細で取り込めないので、ここで手入力する')}`,
+     a:A('add','支出を記録する',' data-mode="out"')},
+    {id:'inc-rec',t:'入ったお金を記録する',s:'仕送り・バイト代・奨学金',k:'入金 収入 仕送り バイト 奨学金 給料 自動 残高に足す',
+     b:`<ol><li>予定日になると、お知らせに<b>「◯◯は入った？」</b>が出る</li><li>押して金額を確かめて<b>記録する</b></li></ol>
+<ul><li>予定にない入金は、ホームの<b>「入金」</b>から</li><li><b>自動で貯金箱へ</b>：収入の設定どおりに貯金箱へ回る</li><li><b>${esc(bankBal())}に足す</b>：ふつうはオン。入金のあとに残高合わせをしてあるならオフ（二重に足さないため）</li></ul>
+${rules.length?`<p class="hpSub">今の自動ルール</p><ul>${rules.map(r=>`<li>${r}</li>`).join('')}</ul>`:''}
+${tip('20日以降に入ったお金は、次の月のお金として数える（月末のバイト代は次の月に使うお金）')}`,
+     a:A('add','入金を記録する',' data-mode="in"')},
+    {id:'fund',t:'貯金箱',s:'入れる・出す・支払った',k:'貯金箱 貯金 学費 免許 自由貯金 入れる 出す 支払った 目標 期限 追加',
+     b:`<p>口座のお金は1つのまま、アプリの中で「取っておく分」を分けておく箱。</p>
+<ol><li>ホームの貯金か、お金タブの貯金箱で箱を押す</li><li><b>入れる</b>／<b>出す</b>／<b>支払った</b>を選ぶ</li></ol>
+<ul><li><b>入れる</b>：使えるお金 → 箱（口座の残高は変わらない）</li><li><b>出す</b>：箱 → 使えるお金に戻す</li><li><b>支払った</b>：箱のお金で払った（口座の残高も減る）。学費が引き落とされたらこれ</li></ul>
+${fl?`<p class="hpSub">今ある箱</p><ul>${fl}</ul>`:''}
+<ul><li>目標額と期限を入れると、期限までの見通し（予定の入金込み）が出る</li><li>お金タブの<b>＋ 追加</b>で新しい箱（旅行用など）。箱の「設定を変える」で名前・色・目標・期限</li></ul>
+${tip('＋の画面で種類を「貯金箱」にしても同じことができる')}`,
+     a:Tb('plan','貯金箱を見る')},
+    {id:'edit',t:'記録を直す・消す・元に戻す',s:'帳簿で記録を押す',k:'修正 編集 削除 消す 元に戻す 間違え',
+     b:`<ul><li>帳簿かホームの「最近の記録」で記録を押す → 直して右上の<b>保存</b></li><li>消すときは下の<b>この記録を削除</b></li><li>操作のあと下に出る<b>元に戻す</b>で、ひとつ前に戻せる（出ているあいだだけ）</li></ul>`,
+     a:Tb('hist','帳簿へ')},
+    {id:'imp',t:'明細を取り込む',s:'JCB・PayPay・'+bk+'のCSV',k:'明細 取り込み CSV インポート JCB PayPay ゆうちょ 照合 未分類 ダウンロード',
+     b:`<ol><li>ホームの<b>「明細」</b>を押す（帳簿の右上からも）</li><li>CSVを1つ選ぶ。どこの明細かは自動で見分ける</li><li>中身を確かめて取り込む</li></ol>
+<ul><li><b>JCB</b>：カードで払ったもの</li><li><b>PayPay</b>：PayPay残高での支払い・チャージ・PayPayクレジット（PayPayカード）での支払い</li><li><b>${bk}</b>：入金・引き落とし・ATM・カードの引き落とし</li></ul>
+<ul><li>CSVのダウンロードのやり方は、取り込み画面で各社の名前を押すと出る</li><li>手で入れた分や前に取り込んだ分とは自動で照合する。同じCSVを何回入れても二重にならない</li><li>カテゴリはお店の名前から自動。決まらなかったものは帳簿の<b>未分類</b>から直せる</li></ul>
+${tip('25日〜3日ごろ、しばらく取り込んでいないとお知らせが出る')}`,
+     a:A('import','明細を取り込む')},
+    {id:'rc',t:'残高合わせ',s:'アプリの数字を実際に合わせる',k:'残高合わせ ズレ 残高 未払い 合わない 使途不明 繰り上げ返済',
+     b:`<p>アプリの数字を、銀行・カード・PayPayの実際の数字に合わせる。</p>
+<ol><li>ホームの<b>「残高合わせ」</b>を押す</li><li>それぞれのアプリを見て、今の数字を入れる</li><li><b>保存</b></li></ol>
+<ul><li><b>${esc(bankBal())}</b>：${esc(bankApp())}の残高</li>${rcCards}<li><b>PayPay残高</b>：PayPayアプリのホームの額</li></ul>
+<ul><li>アプリの予想とのズレが出る。記録していない支出だったときは「使途不明」として分析に入れられる</li></ul>
+${warn('繰り上げ返済や振り込みは、<b>カード会社のアプリに反映されてから</b>入れる。反映前の数字を入れると、払った分がアプリに残ってしまう')}
+${tip('明細を取り込んだあとにやると、ズレの原因がわかりやすい')}`,
+     a:A('reconcile','残高合わせを開く')}
+  ]},
+  {g:'画面の見方',c:'var(--ai)',items:[
+    {id:'home',t:'ホーム',s:'今月の様子とやること',k:'ホーム 自由 余り 見込み 今月の支出 目安 最近 目盛り ペース速め オーバー',
+     b:`<ul><li><b>◯月の自由 あと◯円</b>：毎月の自由（${bamt}）の残り</li><li><b>月末の余り（見込み）</b>：今月入るお金 − 積み立て − 使った − これからかかりそうな生活費 − 自由の残り。プラスならその月は大丈夫</li><li><b>目盛り</b>：月の何日目か。自由を日にちより速いペースで使うと赤くなって「ペース速め」、超えたら「オーバー」</li><li><b>？</b>：今月の財布（計算の中身と設定）</li></ul>
+<p class="hpSub">その下は上から順に</p><ol><li>残高合わせ・入金・明細のボタン</li><li>お知らせ（やること）</li><li>今月の支出（払い方ごと。カードは月の目安まであといくら）</li><li>貯金（今月・今年貯めた額、自由貯金）と貯金箱</li><li>最近の記録</li></ol>`,
+     a:A('hero-info','今月の財布を開く')},
+    {id:'notice',t:'お知らせ',s:'やることだけ出る',k:'お知らせ 通知 入った 精算 引き落とし 枠 使いすぎ 手続き 済んだ',
+     b:`<p>やることがあるときだけ出て、終わると消える。</p><ul>
+<li><b>◯◯は入った？</b>：入金の確認</li>
+<li><b>先月の余り</b>：月が替わったら、余りを自由貯金へ（足りない月は自由貯金から）</li>
+<li><b>カード</b>：引き落とし日が近い・枠が少ない（いつまでに振り込めば戻るか）</li>
+<li><b>自由の使いすぎ</b>：今月の自由を超えたとき</li>
+<li><b>バイト収入</b>：今年の収入がラインに近づいたとき</li>
+<li><b>明細を取り込む時期</b>・<b>バックアップ</b></li>
+<li><b>毎年の手続き</b>：その月になったら。終わったら「済んだ」</li></ul>`,
+     a:Tb('home','ホームへ')},
+    {id:'hist',t:'帳簿',s:'全部の記録',k:'帳簿 一覧 履歴 絞り込み 月 未分類',
+     b:`<ul><li>‹ › で月を切り替え</li><li>上の数字：その月の支出・収入・貯金箱へ</li><li>ボタンで絞り込み：すべて／支出／収入／貯金箱／カテゴリごと（未分類があれば「未分類」も）</li><li>記録を押すと、直す・消すができる</li><li>右上のカードのマークから明細を取り込める</li></ul>`,
+     a:Tb('hist','帳簿へ')},
+    {id:'ana',t:'分析',s:'何にいくら使ったか',k:'分析 グラフ カテゴリ 曜日 カレンダー 推移 年 月 払い方',
+     b:`<ul><li>右上で<b>月</b>／<b>年</b>、‹ › で期間を切り替え</li><li>カテゴリ別の支出</li><li>日ごとの支出（棒を押すと金額）</li><li>カレンダー（色が濃い日ほど使った日）</li><li>曜日ごとの平均</li><li>収入と支出</li><li>お金の推移（3か月／全部）</li><li>払い方の割合</li></ul>`,
+     a:Tb('ana','分析へ')},
+    {id:'money',t:'お金タブ',s:'口座の余裕と先の予定',k:'お金タブ 使えるお金 今日つかえる カード 予定 ペース 収入 引き落とし',
+     b:`<p>口座に実際いくら余裕があるかと、これからの予定を見る場所。</p><ul>
+<li><b>口座の余裕</b>：使えるお金・今日つかえる（「見方」で計算の中身）。下の帯は口座のお金の内訳</li>
+<li><b>カード</b>：未払い・残り枠・引き落とし</li>
+<li><b>貯金箱</b>（＋ 追加で新しい箱）</li>
+<li><b>今年のバイト収入</b>・<b>奨学金（貸与）</b></li>
+<li><b>これからの予定</b>：入金・引き落とし・期限</li>
+<li><b>収入までのペース</b>：使った累計と目安の線</li>
+<li><b>毎月の収入</b>・<b>口座の引き落とし</b>・<b>毎年の手続き</b>（押すと設定、＋ 追加で新しく）</li></ul>`,
+     a:Tb('plan','お金タブへ')}
+  ]},
+  {g:'お金の仕組み',c:'var(--yama)',items:[
+    {id:'wallet',t:'今月の財布',s:'自由'+bamt+'と月の精算',k:'財布 自由 予算 精算 余り 自由貯金 リセット くりこし',
+     b:`<ul><li>自由に使うお金は<b>毎月${bamt}で固定</b>。毎月1日にリセット（くりこし・前借りはしない）</li><li>自由に数える使い道：${bc}（今月の財布の設定で変えられる）</li><li><b>月の余り</b>＝その月に入ったお金 − 積み立て − 使ったお金（食費や日用品も全部）</li><li>その月に入るお金は「前の月の20日〜その月の19日」の入金</li><li>月が替わると<b>「先月の余り」</b>のお知らせ → 移すと自由貯金へ。マイナスの月は自由貯金から出す</li></ul>
+${tip('旅行や大きな買い物の予算は「自由貯金＋今月の余り（見込み）」が目安')}`,
+     a:A('budget','今月の財布を開く')},
+    {id:'free',t:'使えるお金',s:'口座の実際の余裕',k:'使えるお金 今日つかえる もしも用 計算 仕組み マイナス',
+     b:`<p class="hpF">${bk}の残高 ＋ PayPay残高<br>− 貯金箱 − カードの未払い<br>− 次の収入までの引き落とし − もしも用（${buf}）<br>＝ <b>使えるお金</b></p>
+<ul><li><b>今日つかえる</b>＝使えるお金 ÷ 次の収入までの日数</li><li>ホームの数字は「今月の予算」、こっちは「口座の実際の余裕」</li><li>もしも用の額は設定で変えられる</li></ul>
+${warn('使えるお金がマイナスに近いときは、貯金箱のお金に手をつけているサイン')}`,
+     a:A('info','仕組みを見る')},
+    {id:'card',t:'カード',s:'未払い・枠・引き落とし',k:'カード クレジット JCB PayPayカード 枠 限度額 締め日 引き落とし 目安',
+     b:`<ul><li>カードごとに<b>未払い・引き落とし日・締め日・枠</b>を管理（設定 → カード、お金タブのカードの「設定」）</li><li>今月の支出に「月の目安（枠の半分）まであと◯円」</li><li>枠が少なくなると、いつまでに振り込めば枠が戻るかお知らせ</li><li>引き落としは${bk}の明細を取り込むと「カードの引き落とし」になる（支出に二重で数えない）</li><li>未払いは残高合わせでまとめて直せる</li></ul>
+${tip('PayPayアプリの青い画面（PayPayクレジット）で払った分は、PayPayの明細を取り込むとPayPayカードの支払いになる')}`,
+     a:A('cards','カードの設定')},
+    {id:'inc',t:'収入の設定',s:'入金日・自動で貯金箱へ',k:'収入 設定 入金日 振込日 生活費に使う 自動 バイト代として数える 奨学金 借りる',
+     b:`<p>お金タブの「毎月の収入」で収入を押すと設定、「＋ 追加」で新しく作れる。</p><ul>
+<li><b>毎月の入金日</b>／<b>個別の振込日</b>（奨学金のように日がバラバラなとき）</li>
+<li><b>いつもの金額</b>：予定や見込みの計算に使う</li>
+<li><b>生活費に使う</b>：オフなら使えるお金に入れない</li>
+<li><b>入ったら自動で貯金箱へ</b>：定額か全額</li>
+<li><b>バイト代として数える</b>：バイト収入のメーターに入る</li>
+<li><b>奨学金（借りる）</b>：返済用の箱と結びつけて、借りた額を数える</li></ul>`,
+     a:Tb('plan','お金タブへ')},
+    {id:'bill',t:'口座の引き落とし',s:'口座から直接落ちるもの',k:'引き落とし 家賃 光熱費 固定費 口座振替',
+     b:`<ul><li>口座から直接落ちるもの（家賃・光熱費など）を日付と金額で入れておくと、使えるお金から先に引いておく</li><li>クレカ払いのものは入れない（カードの未払いで数えるから）</li></ul>`,
+     a:Tb('plan','お金タブへ')},
+    {id:'job',t:'今年のバイト収入',s:short(jc.soft)+'・'+short(jc.hard)+'のライン',k:'バイト 収入 年収 扶養 住民税 140万 150万 103万 勤労学生',
+     b:`<ul><li>「バイト代として数える」収入の振込額を1年分たす（振込日で数える。12月分の給料は翌年）</li><li><b>${short(jc.soft)}</b>：住民税がかかり始める目安（勤労学生控除あり）</li><li><b>${short(jc.hard)}</b>：親の健康保険の扶養（19〜22歳・交通費込み）</li><li>年末までの見込みも出る。超えそうならお知らせ</li></ul>
+${warn('あくまで目安。額面（税金が引かれる前）は振込額より少し多いことがある')}`,
+     a:A('job','くわしく見る')},
+    {id:'loan',t:'奨学金（貸与）',s:'借りた額と返還',k:'奨学金 貸与 JASSO 返済 返還 借りた',
+     b:`<ul><li>これまで借りた額・卒業までの見込み・返還開始を表示（お金タブ）</li><li>奨学金の入金を記録すると、借りた額に足される</li><li>借りる総額や返還開始は、返済用の貯金箱の設定で入れる</li></ul>`,
+     a:Tb('plan','お金タブへ')},
+    {id:'sched',t:'これからの予定・ペース',s:'先の入出金と使いすぎ',k:'予定 スケジュール ペース 使いすぎ グラフ',
+     b:`<ul><li><b>これからの予定</b>：次の入金、カード・口座の引き落とし、貯金箱の期限</li><li><b>収入までのペース</b>：次の収入までに使った累計（線）と、この日までの目安（点線）。線が点線より上なら使いすぎ気味</li></ul>`,
+     a:Tb('plan','お金タブへ')},
+    {id:'task',t:'毎年の手続き',s:'継続願などの時期',k:'手続き 継続願 スカラネット 期限 済んだ',
+     b:`<ul><li>奨学金の継続願など、毎年ある手続きを月で登録（お金タブの「＋ 追加」）</li><li>その月になるとお知らせが出る。終わったら「済んだ」</li></ul>
+${warn('時期は目安。実際の期限は大学やスカラネットの案内を見る')}`,
+     a:Tb('plan','お金タブへ')}
+  ]},
+  {g:'設定とデータ',c:'var(--sub)',items:[
+    {id:'set',t:'設定',s:'右上の歯車',k:'設定 いつもの払い方 覚えたお店 銀行の名前 もしも用 余りを貯金箱へ',
+     b:`<ul><li><b>記録</b>：いつもの払い方、明細を取り込む、覚えたお店（リセット）</li><li><b>カード</b>・<b>今月の財布</b></li><li><b>計算</b>：銀行の名前、もしも用、余りを貯金箱へ（収入が入ったとき前の期間の余りを箱へ回す。月の精算を使うならオフでいい）</li><li><b>データ</b>：保存先、バックアップ、戻す、すべて消す</li><li><b>ロック</b></li><li><b>アプリ</b>：使い方、使えるお金の仕組み、変更履歴、アップデートを確認</li></ul>`,
+     a:A('settings','設定を開く')},
+    {id:'bk',t:'バックアップと戻す',s:'ファイルで保存',k:'バックアップ 保存 戻す 復元 機種変更 引き継ぎ ファイル',
+     b:`<ul><li>設定 → <b>バックアップを保存</b>。ファイルで保存できる（しばらくやっていないとお知らせ）</li><li>戻すとき：設定 → <b>バックアップから戻す</b> → ファイルを選ぶか、コピーした文字を貼る。今のデータは置き換わる</li><li>スマホを替えるときもこれ</li></ul>
+${tip('保存したファイルをClaudeに送れば、記録や計画のチェックもできる')}`,
+     a:A('backup','バックアップを保存')},
+    {id:'sync',t:'保存先',s:'データがどこにあるか',k:'保存先 同期 スマホ PC Claude データ',
+     b:`<ul><li>設定の「保存先」に、データがどこにあるかが出る</li><li><b>このスマホの中</b>：この端末だけに保存。消えたときのためにバックアップを</li><li><b>Claudeで同期中</b>：Claudeの中で開いたときは、スマホとPCで同じデータになる</li></ul>`,
+     a:A('settings','設定を開く')},
+    {id:'lock',t:'ロック',s:'番号・Face ID',k:'ロック パスコード 番号 Face ID 暗証',
+     b:`<ul><li>設定 → 開くときにロック → 4桁の番号を決める</li><li>Face IDも使える。ロックするまでの時間も選べる</li><li>番号を忘れたら、Face IDで開けばそのまま新しい番号にできる</li></ul>
+${warn('Face IDを登録していないと、番号を忘れたら開けなくなる')}`,
+     a:A('lock-open','ロックの設定')},
+    {id:'upd',t:'アップデート',s:'新しい版に切り替える',k:'アップデート 更新 バージョン 変更履歴',
+     b:`<ul><li>新しい版が出ると、画面に<b>「アップデートがあります → 更新する」</b>。押すと切り替わる</li><li>何が変わったかは設定 → 変更履歴</li><li>出ないときは、設定 → アップデートを確認、またはアプリを閉じて開き直す</li></ul>`,
+     a:A('whatsnew','変更履歴')},
+    {id:'inst',t:'ホーム画面に置く',s:'アプリとして使う',k:'インストール ホーム画面 アイコン Safari オフライン',
+     b:`<p>Safariで開いて、共有ボタン → 「ホーム画面に追加」。アイコンからすぐ開けて、ネットがなくても動く。</p>`,
+     a:A('howto-install','やり方を見る')}
+  ]},
+  {g:'困ったとき',c:'var(--enji)',items:[
+    {id:'q-gap',t:'数字が銀行やカードとズレた',s:'',k:'ズレ 合わない 違う 残高',
+     b:`<p>まず明細を取り込んで記録漏れを拾う → そのあと<b>残高合わせ</b>で今の数字を入れる。繰り上げ返済した直後は、カード会社のアプリに反映されてから。</p>`,
+     a:A('reconcile','残高合わせを開く')},
+    {id:'q-dup',t:'同じ記録が2つある',s:'',k:'二重 重複 2つ ダブり',
+     b:`<p>帳簿で片方を押して「この記録を削除」。取り込みは手入力と照合するけど、金額や日付が違うと別のものとして入ることがある。</p>`,
+     a:Tb('hist','帳簿へ')},
+    {id:'q-undo',t:'間違えて消した・移した',s:'',k:'元に戻す 間違え 消した 取り消し',
+     b:`<p>すぐなら下に出る<b>元に戻す</b>。消えてしまったら、もう一度記録する（貯金箱は反対の操作：入れた → 出す）。</p>`},
+    {id:'q-cash',t:'現金で払ったものは？',s:'',k:'現金 ATM 引き出し',
+     b:`<p>記録しなくていい。下ろしたお金は、${bk}の明細を取り込むと「現金」の支出になる。</p>`},
+    {id:'q-big',t:'旅行や大きな買い物をしたい',s:'',k:'旅行 大きな買い物 自由貯金 予算',
+     b:`<p>予算は<b>自由貯金＋今月の余り（見込み）</b>が目安。買ったら、ふつうに支出として記録すればOK。その月の余りがマイナスになったら、月が替わったときのお知らせで自由貯金から出す。</p>
+${warn('自分で自由貯金から「出す」はしなくていい（月の精算と二重になる）')}`},
+    {id:'q-tuition',t:'学費が引き落とされた',s:'',k:'学費 授業料 引き落とし 支払った',
+     b:`<p>学費の箱を押して<b>支払った</b>に引き落とされた額を入れる。口座の残高も箱も減る。</p>`,
+     a:Tb('plan','貯金箱を見る')},
+    {id:'q-prepay',t:'カードを繰り上げ返済した',s:'',k:'繰り上げ返済 振り込み 枠 前払い',
+     b:`<p>振り込みは${bk}の明細を取り込むと「カードの引き落とし」になる。残高合わせのカードの額は、カード会社のアプリに反映されてから入れる。</p>`},
+    {id:'q-minus',t:'月の余りがマイナスになった',s:'',k:'マイナス 赤字 足りない 使いすぎ',
+     b:`<p>月が替わると、足りない分を自由貯金から出すお知らせが出るので、そのまま出す。自由貯金も足りないときは、次の月の自由を控えめに。</p>`},
+    {id:'q-new',t:'箱・収入・引き落とし・手続きを増やしたい',s:'',k:'追加 増やす 新しい 作る',
+     b:`<p>お金タブのそれぞれの<b>＋ 追加</b>から。</p>`,
+     a:Tb('plan','お金タブへ')}
+  ]}];
+}
+function helpHTML(p){
+  const G=helpData(),open=p&&p.sec;
+  return `<div class="hp">
+<div class="hpQ"><input type="search" id="hpQ" placeholder="探す（例：学費、ズレ、PayPay）" aria-label="使い方を探す" enterkeyhint="search"></div>
+<div class="hpQS"><div class="gl">まずはこの3つ</div><div class="grp">
+<div class="hpR"><span class="hpN">1</span><span class="hpRT"><b>使ったら＋で記録</b><small>現金は記録しなくていい</small></span><button type="button" class="pill" data-act="add" data-mode="out">＋ 記録</button></div>
+<div class="hpR"><span class="hpN">2</span><span class="hpRT"><b>お知らせに出たことをやる</b><small>入金の確認・月の精算・手続き</small></span><button type="button" class="pill alt" data-tab="home">ホーム</button></div>
+<div class="hpR"><span class="hpN">3</span><span class="hpRT"><b>月1回、明細と残高合わせ</b><small>25日〜3日ごろにお知らせが出る</small></span><button type="button" class="pill alt" data-act="import">明細</button></div>
+</div></div>
+${G.map(g=>`<div class="hpG"><div class="gl">${esc(g.g)}</div><div class="grp hpGL">${g.items.map(it=>`<details class="hpS" id="hp-${it.id}" data-k="${esc(it.k||'')}"${open===it.id?' open':''}><summary><i style="background:${g.c}"></i><span class="hpRT"><b>${esc(it.t)}</b>${it.s?`<small>${it.s}</small>`:''}</span></summary><div>${it.b}${it.a?`<div class="hpA">${it.a}</div>`:''}</div></details>`).join('')}</div></div>`).join('')}
+<p class="hint hpNone" hidden>見つからなかった。ほかの言葉で探してみて。</p>
+</div>`;
+}
+function helpFilter(q){
+  const box=sheet.querySelector('.hp');if(!box)return;const n=helpNorm(q);let any=false;
+  const qs=box.querySelector('.hpQS');if(qs)qs.hidden=!!n;
+  for(const g of box.querySelectorAll('.hpG')){let gv=false;
+    for(const d of g.querySelectorAll('.hpS')){const hit=!n||helpNorm(d.textContent+' '+(d.dataset.k||'')).includes(n);d.hidden=!hit;if(n)d.open=hit;else d.open=false;if(hit)gv=true}
+    g.hidden=!gv;if(gv)any=true}
+  const no=box.querySelector('.hpNone');if(no)no.hidden=any;
+}
+
 const B={
   add:p=>{AD=adState(p);return {title:AD.edit?'記録を編集':AD.mode==='out'?'支出を記録':AD.mode==='in'?'入金を記録':'貯金箱',tall:true,body:adBody(),right:AD.edit?'保存':'',left:'閉じる',foot:adFoot(),after:adPreview}},
   reconcile:()=>{const c=compute(state,today());return {title:'残高合わせ',right:'保存',body:`<p class="hint" style="margin:0 6px 12px">${esc(bankApp())}・カード・PayPayのアプリを見て、今の数字を入れる。アプリの予想とのズレを直すよ。</p>
@@ -1317,12 +1531,13 @@ const B={
     <div class="gl">計算</div><div class="grp">${FR('銀行の名前',`<input name="bankName" maxlength="12" value="${esc(state.bankName||'')}" placeholder="例：〇〇銀行" style="max-width:9em">`,{small:'画面の「〇〇残高」に使う'})}${FR('もしも用',yenIn('buffer',comma(state.buffer||0),'sBuf'),{for:'sBuf',small:'いつも残しておく額'})}${FR('余りを貯金箱へ',`<input type="checkbox" class="switch" name="sweep"${state.sweep?' checked':''}>`,{small:'仕送りの記録のときに聞く'})}</div>
     <div class="gl">データ</div><div class="grp">${FR('保存先',`<span style="color:var(--sub);font:700 13px var(--go);text-align:right" id="syncTxt">${esc(SYNC[syncState])}</span>`)}<div class="fr"><button type="button" class="txt" data-act="backup">バックアップを保存</button></div><div class="fr"><button type="button" class="txt" data-act="restore">バックアップから戻す</button></div><div class="fr"><button type="button" class="txt dng" data-act="reset">すべてのデータを消す</button></div></div>
     ${lockSupported()?`<div class="gl">ロック</div><div class="grp">${FR('開くときにロック',`<span style="color:var(--sub);font:700 13px var(--go)">${LK.on?(LK.cred?'オン（Face ID）':'オン（番号）'):'オフ'}</span>`)}<div class="fr"><button type="button" class="txt" data-act="lock-open">${LK.on?'ロックの設定':'ロックを設定する'}</button></div></div>`:''}
-    <div class="gl">アプリ</div><div class="grp"><div class="fr"><button type="button" class="txt" data-act="info">使えるお金の仕組み</button></div>${isStandalone()?'':`<div class="fr"><button type="button" class="txt" data-act="howto-install">iPhoneのホーム画面に置く方法</button></div>`}${FR('バージョン',`<span style="color:var(--sub);font:700 13px var(--go)">${APP_VERSION}</span>`)}<div class="fr"><button type="button" class="txt" data-act="whatsnew">変更履歴</button></div>${swReg?`<div class="fr"><button type="button" class="txt" data-act="update-check">アップデートを確認</button></div>`:''}</div>`,right:'保存'}),
+    <div class="gl">アプリ</div><div class="grp"><div class="fr"><button type="button" class="txt" data-act="help">使い方</button></div><div class="fr"><button type="button" class="txt" data-act="info">使えるお金の仕組み</button></div>${isStandalone()?'':`<div class="fr"><button type="button" class="txt" data-act="howto-install">iPhoneのホーム画面に置く方法</button></div>`}${FR('バージョン',`<span style="color:var(--sub);font:700 13px var(--go)">${APP_VERSION}</span>`)}<div class="fr"><button type="button" class="txt" data-act="whatsnew">変更履歴</button></div>${swReg?`<div class="fr"><button type="button" class="txt" data-act="update-check">アップデートを確認</button></div>`:''}</div>`,right:'保存'}),
   import:()=>({title:'明細の取り込み',tall:true,body:`<p class="hint" style="margin:0 6px 10px">どれか1つのCSVを選ぶ。種類は自動で見分ける。手で記録した分や、前に取り込んだ分とは自動で照合するので、二重にならない。</p>
     <details class="grp imh"><summary><b>JCB</b><small>カードの利用明細</small></summary><div>1. MyJCBの「カードご利用代金明細照会」<br>2. 取り込みたい月の「明細を見る」<br>3. 「明細書をPDF・CSVでダウンロードできます」からCSV</div></details>
     <details class="grp imh"><summary><b>PayPay</b><small>支払い・チャージ・送金</small></summary><div>青い画面（PayPayクレジット）で払った分は、PayPayカードの支払いとして入る。<br>1. PayPayアプリのホーム上部の「取引履歴」<br>2. 右上の「取引履歴のダウンロード」→ 期間を選んで申請<br>3. 通知が来たら、24時間以内にダウンロード</div></details>
     <details class="grp imh"><summary><b>ゆうちょ</b><small>入金・引き落とし・ATM</small></summary><div>1. ゆうちょダイレクトの「入出金明細照会」<br>2. 「表示条件を変更」で期間を選ぶ<br>3. 「データダウンロード（CSV形式）」→「ダウンロード」（一括ではなく）<br>残高も明細に合わせられる。</div></details>
     <label class="big" style="display:grid;place-items:center;margin-top:14px;cursor:pointer">CSVを選ぶ<input type="file" id="imFile" accept=".csv,text/csv,text/plain" style="position:absolute;opacity:0;width:1px;height:1px"></label><div id="imOut"></div>`}),
+  help:p=>({title:'使い方',tall:true,body:helpHTML(p),after:()=>{if(p&&p.sec){const d=$('hp-'+p.sec);if(d)setTimeout(()=>{try{d.scrollIntoView({block:'start'})}catch(e){}},60)}}}),
   install:()=>({title:'ホーム画面に置く',body:`<div class="grp" style="padding:14px;font-size:15px;line-height:1.8">1. iPhoneの<b>Safari</b>でこのアプリのURLを開く<br>2. 下の<b>共有ボタン</b>（□に↑）→<b>「ホーム画面に追加」</b><br>3. <b>「Webアプリとして開く」</b>がオンになっているのを確かめて「追加」<br>4. これからはホーム画面のアイコンから開く</div><p class="hint">データはiPhoneの中に保存される。Safariで開いたときとアイコンから開いたときではデータが別になることがあるので、記録はアイコンから開いた方でつけよう。</p>`}),
   whatsnew:p=>({title:p&&p.updated?`${APP_VERSION} に更新した`:'変更履歴',body:CHANGES.map(c=>`<div class="gl">バージョン ${esc(c.v)} ・ ${esc(c.d.replace(/-/g,'.'))}</div><div class="grp" style="padding:12px 16px;font-size:14px;line-height:1.8">${c.items.map(x=>'・'+esc(x)).join('<br>')}</div>`).join('')}),
   lock:()=>{const pinF=(n,l)=>FR(l,`<input name="${n}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" style="max-width:7em;letter-spacing:.4em">`);
@@ -1828,6 +2043,7 @@ document.addEventListener('click',e=>{
     case 'lump1-skip':{undoPoint();state.mig.lump1=true;commit();toast('お知らせを消した',true);break}
     case 'job':openSheet('job');break;
     case 'info':openSheet('info');break;
+    case 'help':openSheet('help',{sec:a.dataset.v||null});break;
     case 'hero-info':openSheet(budgetInfo(today())&&state.onboarded?'budget':'info');break;
     case 'settings':openSheet('settings');break;
     case 'howto-install':openSheet('install');break;
@@ -1891,6 +2107,7 @@ document.addEventListener('input',e=>{const el=e.target;
   if(el.classList&&el.classList.contains('mny')){const atEnd=el.selectionStart===el.value.length,d=el.value.replace(/[^\d]/g,'').replace(/^0+(?=\d)/,''),f=d?Number(d).toLocaleString('ja-JP'):'';if(f!==el.value){el.value=f;if(atEnd)try{el.setSelectionRange(f.length,f.length)}catch(x){}}}
   if(el.dataset&&el.dataset.ob)obInput(el);
   if(SH&&SH.kind==='reconcile')rcDiff();
+  if(el.id==='hpQ')helpFilter(el.value);
   if(el.name==='memo'&&AD&&SH&&SH.kind==='add'&&!AD.edit)memoSuggest(el.value);
 },true);
 sheet.addEventListener('change',e=>{const el=e.target;
