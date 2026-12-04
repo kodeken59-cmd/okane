@@ -228,6 +228,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .two>div+div{border-left:1px solid var(--hair);padding-left:12px}
 .two small{display:block;font:700 10.5px var(--go);letter-spacing:.1em;color:var(--sub)}
 .two b{font:800 19px var(--min)}
+.two b.neg{color:var(--enji)}
 .loanbar{height:10px;border:var(--bw) solid var(--ink);border-radius:6px;overflow:hidden;margin:4px 0 4px}
 .loanbar i{display:block;height:100%;background:var(--ai)}
 .loanbar.warn i{background:var(--yama)}.loanbar.bad i{background:var(--enji)}
@@ -431,10 +432,10 @@ dialog.lockd::backdrop{background:var(--bg)}
 <!-- ホーム -->
 <section class="view" id="v-home" aria-label="ホーム">
   <div class="vh"><div><div class="d" id="hDate"></div><h1>つかえるお金</h1></div><button class="ib" data-act="settings" aria-label="設定"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></button></div>
-  <section class="hero" aria-label="今日つかえるお金">
-    <div class="h-k"><span>今日つかえる</span><button data-act="info" aria-label="仕組み">?</button></div>
+  <section class="hero" aria-label="今月の財布">
+    <div class="h-k"><span id="hKl">今月の自由 あと</span><button data-act="hero-info" aria-label="くわしく">?</button></div>
     <div class="h-num n"><span class="y">¥</span><span id="hNum">—</span></div>
-    <div class="h-two"><div><small>使えるお金</small><b class="n" id="hFree">—</b></div><div><small id="hNextL">次の収入まで</small><b class="n" id="hDays">—</b></div></div>
+    <div class="h-two"><div><small id="hFreeL">今月の余り（見込み）</small><b class="n" id="hFree">—</b></div><div><small id="hNextL">月末まで</small><b class="n" id="hDays">—</b></div></div>
     <div class="ruler" id="hRuler"></div>
     <div class="h-rl" id="hRl"></div>
   </section>
@@ -444,18 +445,12 @@ dialog.lockd::backdrop{background:var(--bg)}
     <button data-act="import"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>明細</button>
   </div>
   <div id="notices" hidden><div class="sec"><h2>お知らせ</h2></div><div class="card" id="ntList"></div></div>
-  <div id="hBudW" hidden><div class="sec"><h2>今月の自由に使えるお金</h2><button class="lk" data-act="budget">詳しく</button></div><div class="card cp bud" id="hBud"></div></div>
-  <div class="sec"><h2>貯金箱</h2><button class="lk" data-tab="plan">すべて</button></div>
-  <div class="tiles" id="hTiles"></div>
-  <div id="hCardW" hidden><div class="sec"><h2>カード</h2><button class="lk" data-act="cards">設定</button></div><div class="card" id="hCards"></div></div>
-  <div class="sec"><h2>今月</h2><button class="lk" data-tab="ana">分析へ</button></div>
+  <div id="hPayW" hidden><div class="sec"><h2>今月の支出</h2><button class="lk" data-tab="ana">分析へ</button></div><div class="card" id="hPay"></div></div>
+  <div class="sec"><h2>貯金</h2><button class="lk" data-tab="plan">すべて</button></div>
   <div class="kp" id="hKpi"></div>
+  <div class="tiles" id="hTiles"></div>
   <div class="sec"><h2>最近の記録</h2><button class="lk" data-tab="hist">帳簿へ</button></div>
   <div class="card"><div class="lh"><span>日付</span><span>項目</span><span>金額</span></div><div id="recent"></div></div>
-  <div class="sec"><h2>お金の内訳</h2><button class="lk" data-act="info">見方</button></div>
-  <div class="card cp"><div class="stk" id="mBar"></div><div id="mLeg"></div></div>
-  <div class="sec"><h2>この期間のペース</h2><span class="lk" style="color:var(--sub)" id="paceCap"></span></div>
-  <div class="card cp"><div class="lc" id="cPace"><svg></svg></div><div class="legend"><span><i style="background:var(--ai)"></i>使った額（累計）</span><span><i class="dash"></i>この日までの目安</span></div></div>
 </section>
 
 <!-- 帳簿 -->
@@ -484,14 +479,20 @@ dialog.lockd::backdrop{background:var(--bg)}
 </section>
 
 <!-- 計画 -->
-<section class="view" id="v-plan" aria-label="計画" hidden>
-  <div class="vh"><div><div class="d">PLAN</div><h1>計画</h1></div><button class="ib" data-act="settings" aria-label="設定"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></button></div>
-  <div class="sec" style="margin-top:4px"><h2>貯金箱</h2><button class="lk" data-act="fund-new">＋ 追加</button></div>
+<section class="view" id="v-plan" aria-label="お金" hidden>
+  <div class="vh"><div><div class="d">MONEY</div><h1>お金</h1></div><button class="ib" data-act="settings" aria-label="設定"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></button></div>
+  <div class="sec" style="margin-top:4px"><h2>口座の余裕</h2><button class="lk" data-act="info">見方</button></div>
+  <div class="card cp" id="pRoom"></div>
+  <div class="card cp"><div class="stk" id="mBar"></div><div id="mLeg"></div></div>
+  <div id="hCardW" hidden><div class="sec"><h2>カード</h2><button class="lk" data-act="cards">設定</button></div><div class="card" id="hCards"></div></div>
+  <div class="sec"><h2>貯金箱</h2><button class="lk" data-act="fund-new">＋ 追加</button></div>
   <div id="pFunds"></div>
   <div id="pJobW" hidden><div class="sec"><h2>今年のバイト収入</h2><button class="lk" data-act="job">見方</button></div><div class="card cp" id="pJob"></div></div>
   <div id="pLoanW"><div class="sec"><h2>奨学金（貸与）</h2><button class="lk" id="pLoanLk" data-act="fund">詳しく</button></div><div class="card" id="pLoan"></div></div>
   <div class="sec"><h2>これからの予定</h2></div>
   <div class="card" id="pSched"></div>
+  <div class="sec"><h2>収入までのペース</h2><span class="lk" style="color:var(--sub)" id="paceCap"></span></div>
+  <div class="card cp"><div class="lc" id="cPace"><svg></svg></div><div class="legend"><span><i style="background:var(--ai)"></i>使った額（累計）</span><span><i class="dash"></i>この日までの目安</span></div></div>
   <div class="cols">
     <div><div class="sec"><h2>毎月の収入</h2><button class="lk" data-act="inc-new">＋ 追加</button></div><div class="card" id="pInc"></div></div>
     <div><div class="sec"><h2>口座の引き落とし</h2><button class="lk" data-act="bill-new">＋ 追加</button></div><div class="card" id="pBill"></div></div>
@@ -507,7 +508,7 @@ dialog.lockd::backdrop{background:var(--bg)}
   <button class="tab" data-tab="hist"><svg class="i" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14"/></svg>帳簿</button>
   <button class="addb" data-act="add" data-mode="out" aria-label="支出を記録"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   <button class="tab" data-tab="ana"><svg class="i" viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>分析</button>
-  <button class="tab" data-tab="plan"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>計画</button>
+  <button class="tab" data-tab="plan"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>お金</button>
 </div></nav>
 
 <dialog id="sheet" class="sheet" aria-labelledby="shT"></dialog>
@@ -522,8 +523,9 @@ dialog.lockd::backdrop{background:var(--bg)}
 const W=['日','月','火','水','木','金','土'];
 const COLORS=['#2B4BA0','#2E8B66','#E9A90F','#A8233A','#3E7CB1','#6B4E9B','#C0567B','#5B6770'];
 const OLDC={'#4c6fff':'#2B4BA0','#14b8a6':'#E9A90F','#9b6bff':'#2E8B66','#f0508c':'#C0567B','#f5b301':'#E9A90F','#22c55e':'#2E8B66','#0ea5e9':'#3E7CB1','#94a3b8':'#5B6770'};
-const APP_VERSION='6.0';
+const APP_VERSION='6.1';
 const CHANGES=[
+  {v:'6.1',d:'2026-12-04',items:['ホームを大事な順に並べ直した：今月の自由・お知らせ・今月の支出（払い方ごと）・貯金・最近の記録','いちばん上は「今月の自由 あと◯円」。自由は毎月4.5万で固定（くりこし・前借りはやめた）','月が替わると「先月の余り（入ったお金 − 積み立て − 使った）」を自由貯金で精算するお知らせが出る','新しい貯金箱「自由貯金」。大きな買い物や旅行の予算に使う','カードは「月の目安（枠の半分）まであといくら」を表示','今日つかえる・お金の内訳・ペースのグラフ・カードの詳細は「お金」タブ（前の計画タブ）へ','学費への積み立てを月3.3万に。学費の箱へ14万を移すお知らせを1回だけ出す','仕送りのときの「余りを貯金箱へ」はオフにした（精算と重なるため）']},
   {v:'6.0',d:'2026-12-04',items:['カードを2枚以上登録できるように（PayPayカード対応）。カードごとに未払い・引き落とし日・枠を管理する','カードの残り枠を表示。少なくなったら、いつ振り込めばいいかをお知らせ','「今月の自由に使えるお金」を追加。月4.5万の予算で、余りはくりこし、足りない月は1か月分まで前借りできる','計画タブに「今年のバイト収入」。140万・150万のラインまであといくらかと、年末までの見込みを出す','PayPayの青い画面（PayPayクレジット）で払った分は、取り込むとPayPayカードの支払いになる','TUSダイニングを食費、カラオケを趣味、Uber Eatsを外食に直した','記録画面で払い方を切り替えられないことがあったのを直した']},
   {v:'5.2',d:'2026-12-03',items:['ゆうちょの窓口での引き出し（通帳）も「現金」として扱うように','アプリを始める前の入金は、記録だけ取り込むように（貯金箱に二重で入らない）','古い明細では「残高を合わせる」を出さないように','手数料・料金を「その他」に自動で分類']},
   {v:'5.1',d:'2026-12-03',items:['ゆうちょの明細で、もう計算に入っている仕送り・奨学金などの入金も、記録としてだけ取り込むように（残高と貯金箱は変えない）。帳簿と分析に収入が出る']},
@@ -599,19 +601,21 @@ const reduceMotion=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion
 const ciHTML=(c,cls)=>`<span class="ci ${cls||''}" style="background:${safeColor(c.color)}">${IC[c.ic]||IC.dots}</span>`;
 
 /* ============ データ ============ */
+const LUMP1=140000;
 const BUD_CATS=['hobby','eat','cafe','fashion','social','other'];
 const CARD_KINDS=[['jcb','JCB（明細CSVを取り込む）'],['paypay','PayPayカード'],['other','そのほか']];
 function newCard(id,name,kind){return {id,name,kind:kind||'other',day:null,close:null,limit:null,amount:0,at:null}}
 function DEF(){
   return {v:3,rev:0,onboarded:false,
     bank:{amount:null,at:null,est:false},cards:[newCard('c1','クレジットカード','jcb')],pp:{amount:0,at:null},
-    budget:{on:true,amount:45000,cats:BUD_CATS.slice(),start:(t=>`${t.getFullYear()}-${pad(t.getMonth()+1)}`)(today())},jobCap:{soft:1400000,hard:1500000},mig:{},
+    budget:{on:true,amount:45000,cats:BUD_CATS.slice(),start:(t=>`${t.getFullYear()}-${pad(t.getMonth()+1)}`)(today()),fund:'fz',settled:{}},jobCap:{soft:1400000,hard:1500000},mig:{v6:true,v61:true,lump1:true},
     buffer:10000,sweep:true,sweepTo:null,lastPay:'card',payPref:'card',lastCat:'food',merchants:{},lastImport:null,lastBackup:null,
     bankName:'',
     funds:[
       {id:'f1',name:'学費',amount:0,target:null,due:null,note:'',color:COLORS[0],loan:null},
       {id:'f2',name:'奨学金の返済',amount:0,target:null,due:null,note:'',color:COLORS[2],loan:null},
-      {id:'f3',name:'目標の貯金',amount:0,target:null,due:null,note:'',color:COLORS[1],loan:null}],
+      {id:'f3',name:'目標の貯金',amount:0,target:null,due:null,note:'',color:COLORS[1],loan:null},
+      {id:'fz',name:'自由貯金',amount:0,target:null,due:null,note:'毎月の余りを入れて、大きな買い物や旅行に使う',color:COLORS[5],loan:null}],
     incomes:[
       {id:'i1',name:'仕送り',note:'',day:null,dates:[],amount:0,use:true,rules:[],loan:null,last:null},
       {id:'i2',name:'バイト代',note:'',day:null,dates:[],amount:0,use:true,rules:[],loan:null,last:null}],
@@ -628,7 +632,7 @@ function fill(s){
   for(const c of o.cards){if(!Number.isFinite(c.amount))c.amount=0;if(!okDay(c.day))c.day=null;if(!(c.close===null||okDay(c.close)))c.close=null;if(!(Number.isFinite(c.limit)&&c.limit>0))c.limit=null;if(!CARD_KINDS.some(k=>k[0]===c.kind))c.kind='other'}
   delete o.card;
   o.pp=Object.assign({amount:0,at:null},s.pp||{});if(!Number.isFinite(o.pp.amount))o.pp.amount=0;
-  o.budget=Object.assign({on:true,amount:45000,cats:BUD_CATS.slice(),start:null},s.budget||{});if(!Array.isArray(o.budget.cats))o.budget.cats=BUD_CATS.slice();if(!Number.isFinite(o.budget.amount)||o.budget.amount<0)o.budget.amount=45000;
+  o.budget=Object.assign({on:true,amount:45000,cats:BUD_CATS.slice(),start:null,fund:null,settled:{}},s.budget||{});if(!o.budget.settled||typeof o.budget.settled!=='object')o.budget.settled={};if(!Array.isArray(o.budget.cats))o.budget.cats=BUD_CATS.slice();if(!Number.isFinite(o.budget.amount)||o.budget.amount<0)o.budget.amount=45000;
   if(!/^\d{4}-\d{2}$/.test(o.budget.start||'')){const t=today();o.budget.start=`${t.getFullYear()}-${pad(t.getMonth()+1)}`}
   o.jobCap=Object.assign({soft:1400000,hard:1500000},s.jobCap||{});
   o.mig=Object.assign({},s.mig||{});
@@ -656,6 +660,15 @@ function fill(s){
     if(o.merchants.UBER==='food')o.merchants.UBER='eat';
     o.merchants['TUSダイニング']='food'}
   for(const i of o.incomes)if(typeof i.job!=='boolean')i.job=false;
+  if(!o.mig.v61){o.mig.v61=true;
+    let fz=o.funds.find(f=>f.id===o.budget.fund)||o.funds.find(f=>/自由/.test(f.name||'')&&!f.loan);
+    if(!fz){const col=['#6B4E9B','#C0567B','#3E7CB1','#5B6770'].find(c=>!o.funds.some(f=>f.color===c))||COLORS[5];fz={id:'fz',name:'自由貯金',amount:0,target:null,due:null,note:'毎月の余りを入れて、大きな買い物や旅行に使う',color:col,loan:null,presets:[]};o.funds.push(fz)}
+    o.budget.fund=fz.id;
+    for(const i of o.incomes)if(i.use&&/仕送/.test(i.name||''))for(const r of i.rules)if(r.type==='fixed'&&(r.amount===40000||r.amount===30000))r.amount=33000;
+    for(const i of o.incomes){if(!i.use||!i.job||!hasSched(i)||!isKey(i.last||''))continue;const deps=o.tx.filter(x=>x.kind==='in'&&x.inc===i.id&&isKey(x.d)).map(x=>x.d).sort();if(!deps.length)continue;
+      const ld=pkey(deps[deps.length-1]),occs=incOcc(i,addDays(ld,-12),addDays(ld,12)).sort((a,b)=>Math.abs(a-ld)-Math.abs(b-ld));if(!occs.length)continue;const nk=dkey(occs[0]);if(i.last>nk&&pkey(i.last)-pkey(nk)<70*864e5)i.last=nk}
+    o.sweep=false}
+  if(o.budget.fund&&!o.funds.some(f=>f.id===o.budget.fund))o.budget.fund=null;
   return o;
 }
 function fromV2(s){
@@ -798,12 +811,41 @@ function cardLow(t){
   return o;
 }
 function budgetInfo(t){
-  const B=state.budget;if(!B||!B.on||!(B.amount>0)||!/^\d{4}-\d{2}$/.test(B.start||''))return null;
-  const [sy,sm]=B.start.split('-').map(Number),cy=t.getFullYear(),cm=t.getMonth();let y=sy,m=sm-1;if(y*12+m>cy*12+cm){y=cy;m=cm}
-  const cats=new Set(B.cats),hist=[];let carry=0;
-  while(y*12+m<=cy*12+cm){const [a,b]=monthRange(y,m),ak=dkey(a),bk=dkey(b),spent=sum(state.tx.filter(x=>x.kind==='out'&&cats.has(x.cat)&&x.d>=ak&&x.d<=bk),x=>x.amt),avail=B.amount+carry,left=avail-spent;hist.push({y,m,carry,avail,spent,left});carry=left;m++;if(m>11){m=0;y++}}
-  const cur=hist[hist.length-1],me=new Date(cy,cm+1,0),daysLeft=Math.round((me-t)/864e5)+1;
-  return {amount:B.amount,carry:cur.carry,avail:cur.avail,spent:cur.spent,left:cur.left,over:cur.left<-B.amount,daysLeft,perDay:cur.left>0?Math.floor(cur.left/daysLeft):0,hist,cats:B.cats};
+  const B=state.budget;if(!B||!B.on||!(B.amount>0))return null;
+  const cats=new Set(B.cats),y=t.getFullYear(),m=t.getMonth(),fs=(Y,M)=>{const [a,b]=monthRange(Y,M),ak=dkey(a),bk=dkey(b);return sum(state.tx.filter(x=>x.kind==='out'&&cats.has(x.cat)&&x.d>=ak&&x.d<=bk),x=>x.amt)};
+  const spent=fs(y,m),left=B.amount-spent,me=new Date(y,m+1,0),daysLeft=Math.round((me-t)/864e5)+1,dim=me.getDate(),elapsed=t.getDate();
+  const hist=[];const [sy,sm]=/^\d{4}-\d{2}$/.test(B.start||'')?B.start.split('-').map(Number):[y,m+1];let Y=sy,M=sm-1;let guard=0;while(Y*12+M<=y*12+m&&guard++<60){hist.push({y:Y,m:M,spent:fs(Y,M)});M++;if(M>11){M=0;Y++}}
+  return {amount:B.amount,spent,left,over:left<0,daysLeft,dim,elapsed,perDay:left>0?Math.floor(left/daysLeft):0,hist,cats:B.cats};
+}
+const depMonth=dk=>{const [y,m,d]=dk.split('-').map(Number);return d>=20?y*12+m:y*12+m-1};
+const ymKey=(y,m)=>`${y}-${pad(m+1)}`;
+function monthInfo(y,m,t){
+  const key=y*12+m,useI=state.incomes.filter(i=>i.use),ids=new Set(useI.map(i=>i.id)),cur=t.getFullYear()*12+t.getMonth();
+  const ins=state.tx.filter(x=>x.kind==='in'&&ids.has(x.inc)&&depMonth(x.d)===key);
+  const income=sum(ins,x=>x.amt),saved=sum(ins,x=>sum(x.allocs||[],a=>a.amt||0));
+  let expInc=0,expSave=0;const expList=[];
+  if(key>=cur){const a=new Date(y,m-1,19),b=new Date(y,m,19);
+    for(const i of useI){if(!hasSched(i))continue;const l=i.last&&isKey(i.last)?pkey(i.last):null,from=l&&l>a?l:a;
+      for(const d of incOcc(i,from,b)){if(i.amount>0){expInc+=i.amount;expSave+=sum(i.rules,r=>r.type==='all'?i.amount:Math.min(i.amount,r.amount||0))}expList.push({i,d,amt:i.amount||0})}}}
+  const [a0,b0]=monthRange(y,m),ak=dkey(a0),bk=dkey(b0),os=state.tx.filter(x=>x.kind==='out'&&x.d>=ak&&x.d<=bk),spent=sum(os,x=>x.amt);
+  const byPay=[...state.cards.map(c=>({k:'card:'+c.id,l:multiCard()?cardNm(c):'カード',c,v:sum(os.filter(x=>x.pay==='card'&&cardOf(x).id===c.id),x=>x.amt)})),{k:'pp',l:'PayPay',v:sum(os.filter(x=>x.pay==='pp'),x=>x.amt)},{k:'cash',l:'現金',v:sum(os.filter(x=>x.pay!=='card'&&x.pay!=='pp'&&x.cat==='cash'),x=>x.amt)},{k:'bank',l:'口座',v:sum(os.filter(x=>x.pay!=='card'&&x.pay!=='pp'&&x.cat!=='cash'),x=>x.amt)}];
+  const inTotal=income+expInc,saveTotal=saved+expSave,usable=inTotal-saveTotal,left=usable-spent;
+  return {y,m,key,ins,income,saved,expInc,expSave,expList,inTotal,saveTotal,usable,spent,left,byPay,unknownInc:expList.some(e=>!e.amt)};
+}
+function lifeAvg(t){
+  const B=state.budget;if(B&&B.life>0)return B.life;const cats=new Set(B?B.cats:BUD_CATS),v=[];
+  for(let k=1;k<=6;k++){const [a,b]=monthRange(t.getFullYear(),t.getMonth()-k),ak=dkey(a),bk=dkey(b),os=state.tx.filter(x=>x.kind==='out'&&x.d>=ak&&x.d<=bk&&!cats.has(x.cat));if(os.length>=5)v.push(sum(os,x=>x.amt))}
+  if(!v.length)return 0;v.sort((a,b)=>a-b);const med=v.length%2?v[(v.length-1)/2]:(v[v.length/2-1]+v[v.length/2])/2;return Math.round(med/1000)*1000;
+}
+function monthProj(mi,bi,t){
+  const la=lifeAvg(t),cats=new Set(state.budget.cats),lifeSp=mi.spent-(bi?bi.spent:0),restLife=Math.max(0,la-lifeSp),restFree=bi?Math.max(0,bi.left):0;
+  return {la,lifeSp,restLife,restFree,proj:mi.left-restLife-restFree};
+}
+function settlePending(t){
+  const B=state.budget;if(!B||!B.on||!/^\d{4}-\d{2}$/.test(B.start||''))return null;
+  const [sy,sm]=B.start.split('-').map(Number),py=t.getMonth()===0?t.getFullYear()-1:t.getFullYear(),pm=(t.getMonth()+11)%12;
+  if(py*12+pm<sy*12+sm-1)return null;const k=ymKey(py,pm);if(B.settled[k])return null;
+  const mi=monthInfo(py,pm,t);return {k,y:py,m:pm,left:mi.left,mi,f:B.fund?fund(B.fund):null};
 }
 function jobInfo(t){
   const js=state.incomes.filter(i=>i.job);if(!js.length)return null;
@@ -937,7 +979,13 @@ function barsHTML(items,o={}){
 /* ============ ホーム ============ */
 function noticeItems(c,t){
   const o=[];const N=(color,title,sub,btn)=>({html:`<div class="nt" style="--c:${color}"><span><b>${esc(title)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>${btn||''}</div>`});
-  for(const p of pending(state,t))o.push(N('var(--take)',`${p.i.name}は入った？`,`${md(p.d)}${p.i.amount?' ・ '+yen(p.i.amount):''}`,`<button class="pill" data-act="inc-ok" data-id="${esc(p.i.id)}" data-d="${dkey(p.d)}">記録</button>`));
+  const pend=pending(state,t);
+  for(const p of pend)o.push(N('var(--take)',`${p.i.name}は入った？`,`${md(p.d)}${p.i.amount?' ・ '+yen(p.i.amount):''}`,`<button class="pill" data-act="inc-ok" data-id="${esc(p.i.id)}" data-d="${dkey(p.d)}">記録</button>`));
+  if(state.onboarded){const sp=settlePending(t);if(sp&&!pend.some(p=>p.i.use&&depMonth(dkey(p.d))===sp.y*12+sp.m)){const M=sp.m+1,fz=sp.f,two=(a,b)=>`<span style="display:flex;gap:6px">${a}${b}</span>`;
+    if(sp.left>=1)o.push(N('var(--take)',`${M}月の精算：${yen(sp.left)} 余った`,fz?`${fz.name}に移すと、大きな買い物や旅行に使える`:'貯金箱に移しておこう',two(`<button class="pill" data-act="settle">移す</button>`,`<button class="pill alt" data-act="settle-skip" data-k="${sp.k}">しない</button>`)));
+    else if(sp.left<=-1){const fa=fz?fz.amount:0;o.push(N('var(--enji)',`${M}月の精算：${yen(-sp.left)} 足りなかった`,fa>0?`${fz.name}（今 ${yen(fa)}）から出して埋める`:`${fz?fz.name:'自由貯金'}が空なので、口座の余裕から出したことになる`,fa>0?`<button class="pill" data-act="settle">出す</button>`:`<button class="pill alt" data-act="settle-skip" data-k="${sp.k}">わかった</button>`))}
+    else o.push(N('var(--take)',`${M}月の精算：ぴったり`,'余りも不足もなし',`<button class="pill alt" data-act="settle-skip" data-k="${sp.k}">OK</button>`))}}
+  if(state.onboarded&&!state.mig.lump1){const tf=state.funds.find(f=>/学費/.test(f.name||'')&&!f.loan);if(tf&&c.has&&c.free>=LUMP1)o.push(N(safeColor(tf.color),`${tf.name}に${yen(LUMP1)}を移そう`,'毎月3.3万の積み立てで、4年後期まで間に合わせるため（1回だけ）',`<span style="display:flex;gap:6px"><button class="pill" data-act="lump1" data-id="${esc(tf.id)}">移す</button><button class="pill alt" data-act="lump1-skip">しない</button></span>`))}
   for(const f of state.funds){if(!isKey(f.due))continue;const d=pkey(f.due),left=Math.round((d-t)/864e5);if(left<=0&&f.amount>0)o.push(N(safeColor(f.color),`${f.name}の支払い日`,`${md(d)} ・ 払ったら記録`,`<button class="pill" data-act="fund-pay" data-id="${esc(f.id)}">支払った</button>`))}
   if(c.has&&c.free<0)o.push(N('var(--enji)','使いすぎ注意',`貯金箱に${yen(-c.free)}食い込んでる`,''));
   const un=state.tx.filter(x=>x.uncat).length;if(un)o.push(N('var(--enji)',`未分類の明細が${un}件`,'カテゴリを選ぶと分析が正確になる',`<button class="pill alt" data-act="uncat">仕分ける</button>`));
@@ -945,7 +993,7 @@ function noticeItems(c,t){
   for(const cl of cardLow(t))o.push(N(cl.left<=0?'var(--enji)':'var(--yama)',cl.left<=0?`${cardNm(cl.c)}が上限に達してる`:`${cardNm(cl.c)}の残り枠 ${yen(cl.left)}`,cl.tip,''));
   if(state.onboarded&&!state.mig.cardTip){if(state.cards.length===1)o.push(N('var(--ai)','カードを2枚にできるようになった','PayPayカードを追加すると、2枚分の未払いと残り枠がわかる',`<button class="pill" data-act="card-new" data-preset="paypay">追加</button>`));
     else{const nl=state.cards.find(x=>!x.limit);if(nl)o.push(N('var(--ai)',`${cardNm(nl)}の枠（限度額）を入れよう`,'入れると残り枠が出て、少なくなったらお知らせする',`<button class="pill alt" data-act="card-edit" data-id="${esc(nl.id)}">入れる</button>`))}}
-  {const bi=budgetInfo(t);if(bi&&bi.left<0)o.push(N(bi.over?'var(--enji)':'var(--yama)',bi.over?'前借りが1か月分を超えてる':`今月は前借り中 ${yen(-bi.left)}`,bi.over?`上限は${yen(bi.amount)}。来月の予算がなくなる`:'来月の自由に使えるお金から引かれる',`<button class="pill alt" data-act="budget">見る</button>`))}
+  {const bi=budgetInfo(t);if(bi&&bi.left<0&&state.onboarded)o.push(N('var(--yama)',`今月の自由を ${yen(-bi.left)} オーバー`,'月が替わったら、足りない分は自由貯金で精算する',`<button class="pill alt" data-act="budget">見る</button>`))}
   {const jb=jobInfo(t);if(jb&&jb.warn)o.push(N('var(--enji)',jb.warn.t,jb.warn.s,`<button class="pill alt" data-act="job">見る</button>`))}
   if(t.getDate()>=25||t.getDate()<=3){const lastImp=state.lastImport?new Date(state.lastImport):null;if(!lastImp||(t-lastImp)>20*864e5)o.push(N('var(--ai)','明細を取り込む時期','JCB・PayPay・ゆうちょのCSVを取り込むと、記録漏れも拾える',`<button class="pill alt" data-act="import">取り込む</button>`))}
   if(c.has){const at=state.bank.at?new Date(state.bank.at):null;if(at){const dd=Math.round((t-new Date(at.getFullYear(),at.getMonth(),at.getDate()))/864e5);if(dd>=10)o.push(N('var(--ai)',`残高合わせから${dd}日`,bankApp()+'の残高と比べよう',`<button class="pill alt" data-act="reconcile">合わせる</button>`))}}
@@ -966,36 +1014,46 @@ function cardRowHTML(c,t){
 }
 function renderHome(c,t){
   $('hDate').textContent=`${t.getFullYear()}.${pad(t.getMonth()+1)}.${pad(t.getDate())} ${DOW[t.getDay()]}`;
-  const n=$('hNum');if(c.has)animateNum(n,c.daily);else{animId++;n.textContent='—';shown=null}
-  const hf=$('hFree');hf.textContent=c.has?yen(c.free):'—';hf.classList.toggle('neg',c.has&&c.free<0);
-  $('hNextL').textContent=c.next?`${c.next.i.name}まで`:'次の収入まで';
-  $('hDays').innerHTML=c.next?`${c.days}<span> 日</span>`:'—';
-  const pr=period(state,t,c),N=Math.min(pr.total,40),fillN=Math.round(pr.elapsed/pr.total*N);
-  const used=pr.budget?pr.spent/pr.budget:0,time=pr.elapsed/pr.total,over=c.has&&pr.spent>0&&used>time*1.08+0.02;
-  const ru=$('hRuler');ru.style.gridTemplateColumns=`repeat(${N},minmax(0,1fr))`;ru.innerHTML=Array.from({length:N},(_,k)=>`<i class="${k<fillN?(over?'o':'f'):''}"></i>`).join('');
-  $('hRl').innerHTML=`<span>${md0(pr.start)}</span><span>${c.has?`この期間 ${esc(yen(pr.spent))} 使用 ・ `:''}${!c.has?'残高を入れると計算する':pr.spent===0?'まだ記録なし':over?'<b>ペース速め</b>':'順調'}</span><span>${md0(addDays(pr.end,-1))}</span>`;
+  const Y=t.getFullYear(),Mo=t.getMonth(),bi=budgetInfo(t),mi=monthInfo(Y,Mo,t),wal=!!bi&&state.onboarded,n=$('hNum'),hf=$('hFree'),ru=$('hRuler');
+  const pr=period(state,t,c);
+  if(wal){
+    $('hKl').textContent=`${Mo+1}月の自由 あと`;animateNum(n,bi.left);
+    const pj=monthProj(mi,bi,t);$('hFreeL').textContent='月末の余り（見込み）';hf.textContent=yen(pj.proj);hf.classList.toggle('neg',pj.proj<0);
+    $('hNextL').textContent='月末まで';$('hDays').innerHTML=`${bi.daysLeft}<span> 日</span>`;
+    const N=bi.dim,fillN=bi.elapsed,used=bi.spent/bi.amount,time=bi.elapsed/bi.dim,over=bi.spent>0&&used>time*1.08+0.02;
+    ru.style.gridTemplateColumns=`repeat(${N},minmax(0,1fr))`;ru.innerHTML=Array.from({length:N},(_,k)=>`<i class="${k<fillN?(over||bi.left<0?'o':'f'):''}"></i>`).join('');
+    $('hRl').innerHTML=`<span>${Mo+1}/1</span><span>自由 ${esc(yen(bi.spent))} / ${esc(yen(bi.amount))} ・ ${bi.left<0?'<b>オーバー</b>':bi.spent===0?'まだ0':over?'<b>ペース速め</b>':'順調'}</span><span>${Mo+1}/${bi.dim}</span>`;
+  }else{
+    $('hKl').textContent='今日つかえる';if(c.has)animateNum(n,c.daily);else{animId++;n.textContent='—';shown=null}
+    $('hFreeL').textContent='使えるお金';hf.textContent=c.has?yen(c.free):'—';hf.classList.toggle('neg',c.has&&c.free<0);
+    $('hNextL').textContent=c.next?`${c.next.i.name}まで`:'次の収入まで';$('hDays').innerHTML=c.next?`${c.days}<span> 日</span>`:'—';
+    const N=Math.min(pr.total,40),fillN=Math.round(pr.elapsed/pr.total*N),used=pr.budget?pr.spent/pr.budget:0,time=pr.elapsed/pr.total,over=c.has&&pr.spent>0&&used>time*1.08+0.02;
+    ru.style.gridTemplateColumns=`repeat(${N},minmax(0,1fr))`;ru.innerHTML=Array.from({length:N},(_,k)=>`<i class="${k<fillN?(over?'o':'f'):''}"></i>`).join('');
+    $('hRl').innerHTML=`<span>${md0(pr.start)}</span><span>${c.has?`この期間 ${esc(yen(pr.spent))} 使用 ・ `:''}${!c.has?'残高を入れると計算する':pr.spent===0?'まだ記録なし':over?'<b>ペース速め</b>':'順調'}</span><span>${md0(addDays(pr.end,-1))}</span>`;
+  }
   const nts=noticeItems(c,t);$('notices').hidden=!nts.length;
   $('ntList').innerHTML=(ntAll?nts:nts.slice(0,3)).map(x=>x.html).join('')+(nts.length>3?`<button class="more" data-act="nt-more">${ntAll?'閉じる':`ほか${nts.length-3}件`}</button>`:'');
+  $('hPayW').hidden=!state.onboarded;
+  if(state.onboarded){let h=`<div class="jl" style="border-top:0"><span>${Mo+1}月の合計<small>${bi?`生活費 ${yen(mi.spent-bi.spent)} ・ 自由 ${yen(bi.spent)}`:'現金・PayPay・カード・口座ぜんぶ'}</small></span><b class="n">${yen(mi.spent)}</b></div>`;
+    for(const p of mi.byPay){if(p.c&&p.c.limit){const tg=Math.round(p.c.limit/2/1000)*1000,pct=Math.min(1,p.v/tg);h+=`<div class="crd"><span class="h"><b>${esc(p.l)}</b><span class="v n">${yen(p.v)}</span></span><span class="loanbar${p.v>tg?' bad':p.v>tg*0.85?' warn':''}"><i style="width:${(pct*100).toFixed(1)}%"></i></span><small>月の目安 ${yen(tg)}（枠の半分）${p.v<=tg?` ・ あと ${yen(tg-p.v)}`:` ・ ${yen(p.v-tg)} 多い`}</small></div>`}
+      else if(p.v||p.c)h+=`<div class="jl"><span>${esc(p.l)}</span><b class="n">${yen(p.v)}</b></div>`}
+    $('hPay').innerHTML=h}
   $('hTiles').innerHTML=state.funds.map(f=>tileHTML(f,false)).join('')||'<p class="empty" style="grid-column:1/-1">貯金箱はまだない</p>';
-  const bi=budgetInfo(t);$('hBudW').hidden=!bi||!state.onboarded;
-  if(bi){const pct=bi.avail>0?Math.min(1,Math.max(0,bi.spent/bi.avail)):1;
-    $('hBud').innerHTML=`<div class="bl">${bi.left>=0?'今月あと':'前借り中'}</div><div class="bn n${bi.left<0?' neg':''}">${yen(Math.abs(bi.left))}</div><div class="loanbar${bi.left<0?' bad':pct>0.85?' warn':''}"><i style="width:${(pct*100).toFixed(1)}%"></i></div><div class="bl">${bi.left>0?`月末まで${bi.daysLeft}日 ・ 1日あたり ${yen(bi.perDay)}`:bi.over?`前借りの上限（${yen(bi.amount)}）を超えてる`:bi.left<0?'来月の予算から引かれる':'今月の分は使い切った'}</div><div class="three"><div><small>今月の予算</small><b class="n">${yen(bi.amount)}</b></div><div><small>${bi.carry<0?'前借りの返済':'くりこし'}</small><b class="n">${bi.carry<0?yen(bi.carry):syen(bi.carry)}</b></div><div><small>使った</small><b class="n">${yen(bi.spent)}</b></div></div>`}
-  const showC=state.onboarded&&state.cards.some(x=>x.amount>0||x.limit);$('hCardW').hidden=!showC;
-  if(showC)$('hCards').innerHTML=state.cards.map(x=>cardRowHTML(x,t)).join('');
-  const [m0,m1]=monthRange(t.getFullYear(),t.getMonth()),[p0,p1]=monthRange(t.getFullYear(),t.getMonth()-1);
-  const pE=new Date(p0.getFullYear(),p0.getMonth(),Math.min(t.getDate(),p1.getDate())),mo=sum(outs(txRange(m0,m1)),x=>x.amt),po=sum(outs(txRange(p0,pE)),x=>x.amt),hasPrev=state.tx.some(x=>x.d<=dkey(p1)),sv=savedOf(txRange(m0,m1)),dPct=po&&hasPrev?Math.round((mo-po)/po*100):null;
-  $('hKpi').innerHTML=`<div><small>支出</small><b class="n">${yen(mo)}</b><em class="${dPct==null?'':dPct>0?'up':'good'}">${dPct==null?(po===0&&hasPrev?'先月の同じ時期は¥0':'先月の記録なし'):`先月同期比 ${dPct>0?'+':''}${dPct}%`}</em></div><div><small>貯金箱へ</small><b class="n">${yen(sv)}</b><em class="${sv>0?'good':''}">今月の積み立て</em></div><div><small>貯金箱の合計</small><b class="n">${yen(c.fundT)}</b><em>${state.funds.length}個</em></div>`;
+  const [m0,m1]=monthRange(Y,Mo),sv=savedOf(txRange(m0,m1)),yv=savedOf(txRange(new Date(Y,0,1),new Date(Y,11,31))),fz=state.budget.fund?fund(state.budget.fund):null;
+  $('hKpi').innerHTML=`<div><small>今月貯めた</small><b class="n">${yen(sv)}</b><em class="${sv>0?'good':''}">${sv>0?'学費・自由貯金など':'これから'}</em></div><div><small>今年貯めた</small><b class="n">${yen(yv)}</b><em>${Y}年</em></div><div><small>${fz?esc(fz.name):'貯金箱の合計'}</small><b class="n">${yen(fz?fz.amount:c.fundT)}</b><em>${fz?'大きな買い物・旅行用':state.funds.length+'個'}</em></div>`;
   const rec=state.tx.filter(x=>x.kind!=='adj').slice().sort((a,b)=>b.d.localeCompare(a.d)||b.t-a.t).slice(0,5);
   $('recent').innerHTML=rec.length?rec.map(x=>txRow(x,true)).join(''):'<p class="empty">まだ記録はない。下の＋から記録してみよう</p>';
+  $('pRoom').innerHTML=c.has?`<div class="two"><div><small>使えるお金</small><b class="n${c.free<0?' neg':''}">${yen(c.free)}</b></div><div><small>今日つかえる</small><b class="n">${yen(c.daily)}</b></div></div><p class="cap" style="margin:4px 0 0">${esc(bankOf())}から、貯金箱・カードの未払い・引き落とし・もしも用を引いた額。${c.next?`${esc(c.next.i.name)}まで${c.days}日。`:''}</p>`:`<p class="empty">残高合わせで、${esc(bankOf())}を入れてね</p>`;
+  const showC=state.onboarded&&state.cards.some(x=>x.amount>0||x.limit);$('hCardW').hidden=!showC;
+  if(showC)$('hCards').innerHTML=state.cards.map(x=>cardRowHTML(x,t)).join('');
   const parts=[];if(c.has){if(c.free>0)parts.push({n:'使えるお金',v:c.free,c:'var(--yama)'});for(const f of state.funds)if(f.amount>0)parts.push({n:f.name,v:f.amount,c:safeColor(f.color)});if(c.card)parts.push({n:'カード払い',v:c.card,c:'var(--sub)'});if(c.billT)parts.push({n:'引き落とし',v:c.billT,c:'var(--faint)'});if(c.buf)parts.push({n:'もしも用',v:c.buf,c:'var(--card2)'})}
   $('mBar').innerHTML=parts.map(p=>`<i style="flex:${p.v} 1 0;background:${p.c}"></i>`).join('');
-  $('mLeg').innerHTML=c.has?`<div class="cr" style="grid-template-columns:minmax(0,1fr) auto;border-bottom:var(--bw) solid var(--ink)"><span>${esc(bankOf())}</span><span class="a">${yen(c.total)}</span></div>`+parts.map(p=>`<div class="cr" style="grid-template-columns:12px minmax(0,1fr) auto"><i style="background:${p.c};border:1px solid var(--ink)"></i><span>${esc(p.n)}</span><span class="a">${yen(p.v)}</span></div>`).join(''):`<p class="empty">残高合わせで、${esc(bankOf())}を入れてね</p>`;
+  $('mLeg').innerHTML=c.has?`<div class="cr" style="grid-template-columns:minmax(0,1fr) auto;border-bottom:var(--bw) solid var(--ink)"><span>${esc(bankOf())}</span><span class="a">${yen(c.total)}</span></div>`+parts.map(p=>`<div class="cr" style="grid-template-columns:12px minmax(0,1fr) auto"><i style="background:${p.c};border:1px solid var(--ink)"></i><span>${esc(p.n)}</span><span class="a">${yen(p.v)}</span></div>`).join(''):'';
   const days=[];let cum=0;const sk=dkey(pr.start),daily={};for(const x of state.tx)if(x.kind==='out'&&x.d>=sk&&x.d<=dkey(t))daily[x.d]=(daily[x.d]||0)+x.amt;
   for(let d=new Date(pr.start);d<=t;d=addDays(d,1)){cum+=daily[dkey(d)]||0;days.push({x:+d,y:cum})}
   $('paceCap').textContent=`${md0(pr.start)}〜${md0(addDays(pr.end,-1))}`;
   lineChart('cPace',{series:[{pts:[{x:+pr.start,y:0},{x:+pr.end,y:pr.budget}],color:'var(--enji)',dash:true,w:1.5,noTip:true},{pts:days,color:'var(--ai)',area:true,dot:true}],x0:+pr.start,x1:+pr.end,xl:[+pr.start,+pr.end],extra:[pr.budget],marks:[{x:+t,label:'今日'}],allowOne:true,tip:q=>`${md(new Date(+q.x))}までに ${yen(q.y)}`});
 }
-
 /* ============ 帳簿 ============ */
 let hM=null,hF='all';
 function renderHist(t){
@@ -1131,7 +1189,7 @@ function adState(p){
   const t=today();
   if(p.id){const x=state.tx.find(q=>q.id===p.id);if(!x)return null;
     return {edit:x.id,mode:x.kind==='in'?'in':x.kind==='move'?'move':'out',amt:String(x.amt||''),cat:x.cat||'food',pay:x.kind==='out'?payKey(x):(x.pay||'bank'),d:x.d,memo:x.memo||'',src:x.inc||'',add:x.add!==false,fund:x.fund||'',op:x.op||'in',allocOn:true,sweepOn:false}}
-  return {mode:p.mode||'out',amt:p.amt?String(p.amt):'',cat:state.lastCat||'food',pay:payNorm(state.payPref),catTouched:false,d:p.d||dkey(t),memo:'',src:p.src||'',add:p.add??true,fund:p.fund||(sweepDefault()||{}).id||'',op:p.op||'in',allocOn:true,sweepOn:!!state.sweep,due:p.due||null};
+  return {mode:p.mode||'out',amt:p.amt?String(p.amt):'',cat:state.lastCat||'food',pay:payNorm(state.payPref),catTouched:false,d:p.d||dkey(t),memo:'',src:p.src||'',add:p.add??true,fund:p.fund||(sweepDefault()||{}).id||'',op:p.op||'in',allocOn:true,sweepOn:!!state.sweep,due:p.due||null,settle:p.settle||null,lump:!!p.lump};
 }
 function adBody(){
   const a=AD,t=today(),amt=+a.amt||0,isOut=a.mode==='out',isIn=a.mode==='in',isMv=a.mode==='move';
@@ -1208,7 +1266,8 @@ function adSave(more){
   }
   const f=fund(a.fund);if(!f){setErr('貯金箱を選んでね');return}
   if(a.op!=='in'&&amt>f.amount){setErr(`${f.name}には${yen(f.amount)}しかない`);undoJSON=null;return}
-  addTx({kind:'move',op:a.op,fund:f.id,amt,d:a.d,t:when,eff:{funds:{[f.id]:(a.op==='in'?1:-1)*amt},bank:a.op==='pay'?-amt:0}});
+  const mv={kind:'move',op:a.op,fund:f.id,amt,d:a.d,t:when,eff:{funds:{[f.id]:(a.op==='in'?1:-1)*amt},bank:a.op==='pay'?-amt:0}};if(a.settle)mv.settle=a.settle;addTx(mv);
+  if(a.settle)state.budget.settled[a.settle]={amt:(a.op==='in'?1:-1)*amt,at:Date.now()};if(a.lump)state.mig.lump1=true;
   if(a.op==='pay'&&isKey(f.due)&&pkey(f.due)<=t)f.due=null;
   closeSheet();commit();toast(a.op==='in'?`${f.name}に${yen(amt)}入れた`:a.op==='out'?`${f.name}から${yen(amt)}出した`:`${f.name}から${yen(amt)}支払った`,true);
 }
@@ -1245,7 +1304,7 @@ const B={
   taskEdit:p=>{const k=p.id?state.tasks.find(x=>x.id===p.id):{name:'',months:[],note:''};return {title:p.id?'手続き':'手続きを追加',right:'保存',body:`<div class="grp">${FR('名前',`<input name="name" maxlength="30" value="${esc(k.name)}" placeholder="例：継続願">`)}${FR('メモ',`<input name="note" maxlength="60" value="${esc(k.note||'')}" placeholder="任意">`)}</div><div class="gl">時期</div><div class="grp"><div class="mchips">${[...Array(12)].map((_,n)=>`<label><input type="checkbox" name="m${n+1}"${k.months.includes(n+1)?' checked':''}><span>${n+1}月</span></label>`).join('')}</div></div>`,foot:p.id?`<button type="button" class="big dng" data-act="task-del" data-id="${esc(p.id)}">削除</button>`:''}},
   settings:()=>({title:'設定',tall:true,body:`<div class="gl">記録</div><div class="grp">${FR('いつもの払い方',`<select name="payPref" style="max-width:10em">${[...state.cards.map(c=>['card:'+c.id,multiCard()?cardNm(c):'カード']),['pp','PayPay'],['bank','口座']].map(([v,l])=>`<option value="${esc(v)}"${payNorm(state.payPref)===v?' selected':''}>${esc(l)}</option>`).join('')}</select>`)}<div class="fr"><button type="button" class="txt" data-act="import">明細を取り込む（JCB・PayPay・ゆうちょ）</button></div>${FR('覚えたお店',`<span style="color:var(--sub);font:700 13px var(--go)">${Object.keys(state.merchants).length}件</span>`,{small:'お店の名前とカテゴリの組み合わせ'})}${Object.keys(state.merchants).length?`<div class="fr"><button type="button" class="txt dng" data-act="merchants-reset">覚えたお店を忘れる</button></div>`:''}</div>
     <div class="gl">カード</div><div class="grp">${cardListHTML()}</div>
-    <div class="gl">自由に使えるお金</div><div class="grp"><div class="fr"><button type="button" class="txt" data-act="budget">${state.budget.on?`月 ${yen(state.budget.amount)}（設定を見る）`:'オフ（設定を見る）'}</button></div></div>
+    <div class="gl">今月の財布</div><div class="grp"><div class="fr"><button type="button" class="txt" data-act="budget">${state.budget.on?`自由は月 ${yen(state.budget.amount)}（設定を見る）`:'オフ（設定を見る）'}</button></div></div>
     <div class="gl">計算</div><div class="grp">${FR('銀行の名前',`<input name="bankName" maxlength="12" value="${esc(state.bankName||'')}" placeholder="例：〇〇銀行" style="max-width:9em">`,{small:'画面の「〇〇残高」に使う'})}${FR('もしも用',yenIn('buffer',comma(state.buffer||0),'sBuf'),{for:'sBuf',small:'いつも残しておく額'})}${FR('余りを貯金箱へ',`<input type="checkbox" class="switch" name="sweep"${state.sweep?' checked':''}>`,{small:'仕送りの記録のときに聞く'})}</div>
     <div class="gl">データ</div><div class="grp">${FR('保存先',`<span style="color:var(--sub);font:700 13px var(--go);text-align:right" id="syncTxt">${esc(SYNC[syncState])}</span>`)}<div class="fr"><button type="button" class="txt" data-act="backup">バックアップを保存</button></div><div class="fr"><button type="button" class="txt" data-act="restore">バックアップから戻す</button></div><div class="fr"><button type="button" class="txt dng" data-act="reset">すべてのデータを消す</button></div></div>
     ${lockSupported()?`<div class="gl">ロック</div><div class="grp">${FR('開くときにロック',`<span style="color:var(--sub);font:700 13px var(--go)">${LK.on?(LK.cred?'オン（Face ID）':'オン（番号）'):'オフ'}</span>`)}<div class="fr"><button type="button" class="txt" data-act="lock-open">${LK.on?'ロックの設定':'ロックを設定する'}</button></div></div>`:''}
@@ -1270,11 +1329,13 @@ const B={
       ${p.id||p.preset?'':`<div class="grp"><div class="fr"><button type="button" class="txt" data-act="card-new" data-preset="paypay">PayPayカードの設定を入れる（27日引き落とし・末日締め）</button></div></div>`}
       <p class="hint">PayPayの取引履歴を取り込むと、青い画面（PayPayクレジット）で払った分は「PayPayカード」の種類のカードに入る。</p>`,
       foot:p.id&&state.cards.length>1?`<button type="button" class="big dng" data-act="card-del" data-id="${esc(p.id)}">このカードを削除</button>`:''}},
-  budget:()=>{const t=today(),bi=budgetInfo(t),B=state.budget,MN=h=>`${h.y}年${h.m+1}月`;
-    return {title:'自由に使えるお金',tall:true,right:'保存',body:`${bi?`<div class="grp" style="padding:12px 14px"><div class="bud"><div class="bl">${bi.left>=0?'今月あと':'前借り中'}</div><div class="bn n${bi.left<0?' neg':''}">${yen(Math.abs(bi.left))}</div><div class="three"><div><small>今月の予算</small><b class="n">${yen(bi.amount)}</b></div><div><small>${bi.carry<0?'前借りの返済':'くりこし'}</small><b class="n">${bi.carry<0?yen(bi.carry):syen(bi.carry)}</b></div><div><small>使った</small><b class="n">${yen(bi.spent)}</b></div></div></div></div>
-      <div class="gl">月ごと</div><div class="grp" style="padding:0 14px">${bi.hist.slice(-6).reverse().map(h=>`<div class="jl" style="border-top:0;border-bottom:1px solid var(--hair)"><span>${MN(h)}<small>予算${h.carry?`＋くりこし ${syen(h.carry)}`:''} → 使った ${yen(h.spent)}</small></span><b class="n" style="color:var(--${h.left<0?'neg':'ink'})">${h.left<0?'前借り '+yen(-h.left):'残り '+yen(h.left)}</b></div>`).join('')}</div>`:''}
-      <div class="gl">ルール</div><div class="grp" style="padding:10px 14px;font-size:13.5px;line-height:1.75">・毎月1日に予算が入る<br>・余ったら全部、次の月にくりこし<br>・足りない月は、次の月から前借りできる（1か月分まで）<br>・下で選んだ使い道だけ数える。それ以外は生活費</div>
-      <div class="gl">設定</div><div class="grp">${FR('使う',`<input type="checkbox" class="switch" name="bOn"${B.on?' checked':''}>`)}${FR('毎月の予算',yenIn('bAmt',cz(B.amount),'f-bamt'))}${FR('数えはじめる月',`<input type="month" name="bStart" value="${esc(B.start||'')}">`,{small:'この月からくりこしを数える'})}</div>
+  budget:()=>{const t=today(),bi=budgetInfo(t),B=state.budget,fz=B.fund?fund(B.fund):null,MN=h=>`${h.y}年${h.m+1}月`;
+    const rows=bi?bi.hist.slice(-6).reverse().map(h=>{const mi=monthInfo(h.y,h.m,t),st=B.settled[ymKey(h.y,h.m)],curM=h.y===t.getFullYear()&&h.m===t.getMonth();
+      return `<div class="jl" style="border-top:0;border-bottom:1px solid var(--hair)"><span>${MN(h)}<small>自由 ${yen(h.spent)} / ${yen(bi.amount)} ・ 入った ${yen(mi.inTotal)}${curM&&mi.expInc?'（予定込み）':''} − 積み立て ${yen(mi.saveTotal)} − 使った ${yen(mi.spent)}</small></span><b class="n" style="color:var(--${(curM?monthProj(mi,bi,t).proj:mi.left)<0?'neg':'ink'})">${curM?(v=>'月末の見込み '+(v<0?'不足 '+yen(-v):'余り '+yen(v)))(monthProj(mi,bi,t).proj):(mi.left<0?'不足 '+yen(-mi.left):'余り '+yen(mi.left))}${st?`<small style="text-align:right">${st.skip?'精算済み':st.amt>0?`${fz?fz.name:'貯金箱'}へ ${yen(st.amt)}`:`${fz?fz.name:'貯金箱'}から ${yen(-st.amt)}`}</small>`:''}</b></div>`}).join(''):'';
+    return {title:'今月の財布',tall:true,right:'保存',body:`${bi?`<div class="grp" style="padding:12px 14px"><div class="bud"><div class="bl">${t.getMonth()+1}月の自由 あと</div><div class="bn n${bi.left<0?' neg':''}">${yen(bi.left)}</div><div class="three"><div><small>毎月の自由</small><b class="n">${yen(bi.amount)}</b></div><div><small>使った</small><b class="n">${yen(bi.spent)}</b></div><div><small>${fz?esc(fz.name):'自由貯金'}</small><b class="n">${yen(fz?fz.amount:0)}</b></div></div></div></div>
+      <div class="gl">月ごと（入ったお金 − 積み立て − 使った）</div><div class="grp" style="padding:0 14px">${rows}</div>`:''}
+      <div class="gl">ルール</div><div class="grp" style="padding:10px 14px;font-size:13.5px;line-height:1.75">・自由に使うお金は毎月${yen(B.amount)}で固定（毎月1日にリセット）<br>・その月に入るお金は「前の月の20日以降〜その月の19日」の入金（月末のバイト代は次の月の分）<br>・月末の見込み＝入るお金 − 積み立て − 使った − これから使いそうな生活費 − 自由の残り<br>・月が替わったら、先月の余りを${fz?esc(fz.name):'自由貯金'}へ。足りなかったら${fz?esc(fz.name):'自由貯金'}から出す（お知らせが出る）<br>・大きな買い物や旅行は${fz?esc(fz.name):'自由貯金'}から</div>
+      <div class="gl">設定</div><div class="grp">${FR('使う',`<input type="checkbox" class="switch" name="bOn"${B.on?' checked':''}>`)}${FR('毎月の自由',yenIn('bAmt',cz(B.amount),'f-bamt'))}${FR('精算に使う貯金箱',`<select name="bFund" style="max-width:10em">${state.funds.filter(f=>!f.loan).map(f=>`<option value="${esc(f.id)}"${f.id===B.fund?' selected':''}>${esc(f.name)}</option>`).join('')}</select>`)}${FR('生活費の目安（月）',yenIn('bLife',cz(B.life),'f-blife',comma(lifeAvg(t))||'自動'),{small:'空なら記録から自動（月末の見込みに使う）'})}${FR('精算をはじめる月',`<input type="month" name="bStart" value="${esc(B.start||'')}">`)}</div>
       <div class="gl">自由に数える使い道</div><div class="grp"><div class="mchips cc">${CATS.filter(c=>c.id!=='cash').map(c=>`<label><input type="checkbox" name="bc_${c.id}"${B.cats.includes(c.id)?' checked':''}><span>${esc(c.sn||c.name)}</span></label>`).join('')}</div></div>`}},
   job:()=>{const t=today(),jb=jobInfo(t);if(!jb)return {title:'今年のバイト収入',body:`<p class="hint">収入の設定で「バイト代として数える」をオンにすると、ここに出る。</p>`};
     return {title:'今年のバイト収入',tall:true,body:`<div class="grp" style="padding:12px 14px"><div class="two"><div><small>${jb.y}年の振込額</small><b class="n">${yen(jb.total)}</b></div><div><small>年末までの見込み</small><b class="n">${yen(jb.proj)}</b></div></div></div>
@@ -1341,7 +1402,7 @@ const S={
     if(!p.id||amt!==(c.amount||0)){c.amount=amt;c.at=Date.now()}
     if(!p.id)state.cards.push(c);if(state.cards.length>1)state.mig.cardTip=state.cards.every(x=>x.limit);closeSheet();commit();toast(p.id?'保存した':`${name}を追加した`,true)},
   budget:()=>{const amt=fm('bAmt'),st=fv('bStart'),cats=CATS.map(c=>c.id).filter(id=>fc('bc_'+id));if(fc('bOn')&&!amt){setErr('毎月の予算を入れてね');return}
-    undoPoint();Object.assign(state.budget,{on:fc('bOn'),amount:amt||state.budget.amount,cats,start:/^\d{4}-\d{2}$/.test(st)?st:state.budget.start});closeSheet();commit();toast('保存した',true)},
+    const bf=fv('bFund');undoPoint();Object.assign(state.budget,{on:fc('bOn'),amount:amt||state.budget.amount,cats,start:/^\d{4}-\d{2}$/.test(st)?st:state.budget.start,fund:fund(bf)?bf:state.budget.fund,life:fm('bLife')||null});closeSheet();commit();toast('保存した',true)},
   restore:async()=>{let txt=fv('json').trim();const fi=$('rsFile');if(!txt&&fi&&fi.files&&fi.files[0]){try{txt=await fi.files[0].text()}catch(e){}}
     let o;try{o=JSON.parse(txt)}catch(e){setErr('読み取れなかった');return}
     const s=migrate(o&&o.s?o.s:o);if(!s||!Array.isArray(s.funds)){setErr('このアプリのバックアップではないみたい');return}
@@ -1752,8 +1813,13 @@ document.addEventListener('click',e=>{
     case 'card-edit':openSheet('cardEdit',{id});break;
     case 'card-del':{const c=cardById(id);if(c)openSheet('confirm',{title:'カードを削除',msg:`「${c.name}」を削除する。このカードで払った記録は、残りのカードの払いとして残る。`,btn:'削除する',danger:true,act:'card-del',id});break}
     case 'budget':openSheet('budget');break;
+    case 'settle':{const sp=settlePending(today());if(!sp)break;const f=sp.f||(state.budget.fund&&fund(state.budget.fund));if(!f){toast('自由貯金が見つからない');break}const out=sp.left<0,cf=compute(state,today()).free;let amt=Math.round(out?Math.min(-sp.left,f.amount):sp.left);if(!out&&amt>cf){amt=Math.max(0,Math.floor(cf/1000)*1000);toast(`使えるお金が足りないので${yen(amt)}にした`)}openSheet('add',{mode:'move',fund:f.id,op:out?'out':'in',amt,settle:sp.k});break}
+    case 'settle-skip':{undoPoint();state.budget.settled[a.dataset.k]={amt:0,at:Date.now(),skip:true};commit();toast('精算を済みにした',true);break}
+    case 'lump1':openSheet('add',{mode:'move',fund:id,op:'in',amt:LUMP1,lump:true});break;
+    case 'lump1-skip':{undoPoint();state.mig.lump1=true;commit();toast('お知らせを消した',true);break}
     case 'job':openSheet('job');break;
     case 'info':openSheet('info');break;
+    case 'hero-info':openSheet(budgetInfo(today())&&state.onboarded?'budget':'info');break;
     case 'settings':openSheet('settings');break;
     case 'howto-install':openSheet('install');break;
     case 'nt-more':ntAll=!ntAll;renderAll();break;
@@ -1833,7 +1899,7 @@ document.addEventListener('keydown',e=>{if(!SH||SH.kind!=='add'||!AD)return;if(e
 
 go(location.hash.slice(1));
 renderAll();
-if(bootRaw&&state&&state.onboarded&&!(bootRaw.mig&&bootRaw.mig.v6))saveLocal();bootRaw=null;
+if(bootRaw&&state&&state.onboarded&&!(bootRaw.mig&&bootRaw.mig.v61))saveLocal();bootRaw=null;
 connect();
 try{const fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap';fl.onload=()=>{redrawCharts()};document.head.appendChild(fl)}catch(e){}
 }
