@@ -538,10 +538,11 @@ dialog.lockd::backdrop{background:var(--bg)}
 const W=['日','月','火','水','木','金','土'];
 const COLORS=['#2B4BA0','#2E8B66','#E9A90F','#A8233A','#3E7CB1','#6B4E9B','#C0567B','#5B6770'];
 const OLDC={'#4c6fff':'#2B4BA0','#14b8a6':'#E9A90F','#9b6bff':'#2E8B66','#f0508c':'#C0567B','#f5b301':'#E9A90F','#22c55e':'#2E8B66','#0ea5e9':'#3E7CB1','#94a3b8':'#5B6770'};
-const APP_VERSION='6.2';
+const APP_VERSION='6.2.1';
 const CHANGES=[
+  {v:'6.2.1',d:'2026-12-23',items:['カードの枠が少ないときのお知らせを修正：次の引き落としが前の月の分だけのときは、枠が本当に戻る日と、空いている別のカードを出すようにした']},
   {v:'6.2',d:'2026-12-04',items:['使い方のページを追加。ホーム右上の本のマークか、設定の「使い方」から開ける','全部の機能を「ふだんの操作・画面の見方・お金の仕組み・設定とデータ・困ったとき」に分けて、押すと開いて読める','「探す」で言葉から調べられる。各項目のボタンから、その画面にそのまま飛べる','財布・カード・明細・残高合わせなどの画面の下にも「使い方を見る」を置いた']},
-  {v:'6.1.1',d:'2026-12-04',items:['学費の箱に多く移していた分を直した（31.1万→14万。差の17.1万は使えるお金に戻る）','JCBの未払いに、12/3の繰り上げ返済（38,710円）を反映した（101,318円→62,608円）']},
+  {v:'6.1.1',d:'2026-12-04',items:['データの修正（学費の箱とカードの未払い）']},
   {v:'6.1',d:'2026-12-04',items:['ホームを大事な順に並べ直した：今月の自由・お知らせ・今月の支出（払い方ごと）・貯金・最近の記録','いちばん上は「今月の自由 あと◯円」。自由は毎月4.5万で固定（くりこし・前借りはやめた）','月が替わると「先月の余り（入ったお金 − 積み立て − 使った）」を自由貯金で精算するお知らせが出る','新しい貯金箱「自由貯金」。大きな買い物や旅行の予算に使う','カードは「月の目安（枠の半分）まであといくら」を表示','今日つかえる・お金の内訳・ペースのグラフ・カードの詳細は「お金」タブ（前の計画タブ）へ','学費への積み立てを月3.3万に。学費の箱へ14万を移すお知らせを1回だけ出す','仕送りのときの「余りを貯金箱へ」はオフにした（精算と重なるため）']},
   {v:'6.0',d:'2026-12-04',items:['カードを2枚以上登録できるように（PayPayカード対応）。カードごとに未払い・引き落とし日・枠を管理する','カードの残り枠を表示。少なくなったら、いつ振り込めばいいかをお知らせ','「今月の自由に使えるお金」を追加。月4.5万の予算で、余りはくりこし、足りない月は1か月分まで前借りできる','計画タブに「今年のバイト収入」。140万・150万のラインまであといくらかと、年末までの見込みを出す','PayPayの青い画面（PayPayクレジット）で払った分は、取り込むとPayPayカードの支払いになる','TUSダイニングを食費、カラオケを趣味、Uber Eatsを外食に直した','記録画面で払い方を切り替えられないことがあったのを直した']},
   {v:'5.2',d:'2026-12-03',items:['ゆうちょの窓口での引き出し（通帳）も「現金」として扱うように','アプリを始める前の入金は、記録だけ取り込むように（貯金箱に二重で入らない）','古い明細では「残高を合わせる」を出さないように','手数料・料金を「その他」に自動で分類']},
@@ -625,7 +626,7 @@ function newCard(id,name,kind){return {id,name,kind:kind||'other',day:null,close
 function DEF(){
   return {v:3,rev:0,onboarded:false,
     bank:{amount:null,at:null,est:false},cards:[newCard('c1','クレジットカード','jcb')],pp:{amount:0,at:null},
-    budget:{on:true,amount:45000,cats:BUD_CATS.slice(),start:(t=>`${t.getFullYear()}-${pad(t.getMonth()+1)}`)(today()),fund:'fz',settled:{}},jobCap:{soft:1400000,hard:1500000},mig:{v6:true,v61:true,lump1:true,fix1204:true},
+    budget:{on:true,amount:45000,cats:BUD_CATS.slice(),start:(t=>`${t.getFullYear()}-${pad(t.getMonth()+1)}`)(today()),fund:'fz',settled:{}},jobCap:{soft:1400000,hard:1500000},mig:{v6:true,v61:true,lump1:true},
     buffer:10000,sweep:true,sweepTo:null,lastPay:'card',payPref:'card',lastCat:'food',merchants:{},lastImport:null,lastBackup:null,
     bankName:'',
     funds:[
@@ -685,14 +686,6 @@ function fill(s){
     for(const i of o.incomes){if(!i.use||!i.job||!hasSched(i)||!isKey(i.last||''))continue;const deps=o.tx.filter(x=>x.kind==='in'&&x.inc===i.id&&isKey(x.d)).map(x=>x.d).sort();if(!deps.length)continue;
       const ld=pkey(deps[deps.length-1]),occs=incOcc(i,addDays(ld,-12),addDays(ld,12)).sort((a,b)=>Math.abs(a-ld)-Math.abs(b-ld));if(!occs.length)continue;const nk=dkey(occs[0]);if(i.last>nk&&pkey(i.last)-pkey(nk)<70*864e5)i.last=nk}
     o.sweep=false}
-  if(!o.mig.fix1204){o.mig.fix1204=true;
-    // 2026-12-04 一回だけの修正：学費へ多く移した分（31.1万→14万）と、残高合わせで抜けた繰り上げ返済
-    const mv=o.tx.find(x=>x.id==='ydjof8725c2'&&x.kind==='move'&&x.op==='in'&&x.amt===311000);
-    if(mv&&!o.mig.lump1){const f=o.funds.find(q=>q.id===mv.fund),dd=mv.amt-LUMP1;
-      if(f&&(f.amount||0)>=dd){f.amount-=dd;mv.amt=LUMP1;if(mv.eff&&mv.eff.funds)mv.eff.funds[mv.fund]=LUMP1;mv.lump=true;o.mig.lump1=true}}
-    const jc=o.cards.find(c=>c.id==='c1'),cp=o.tx.find(x=>x.id==='349l9o8tudt'&&x.kind==='xfer'&&x.op==='cardpay');
-    if(jc&&cp&&jc.at===1796352267249&&(jc.amount||0)>=cp.amt){jc.amount-=cp.amt;jc.at=Date.now();
-      if(o.bank.amount!=null)o.tx.push({id:uid(),t:Date.now(),d:dkey(today()),kind:'adj',bank:o.bank.amount,card:sum(o.cards,c=>c.amount||0),noEff:true})}}
   if(o.budget.fund&&!o.funds.some(f=>f.id===o.budget.fund))o.budget.fund=null;
   return o;
 }
@@ -825,10 +818,15 @@ const txRange=(a,b)=>{const ak=dkey(a),bk=dkey(b);return state.tx.filter(x=>x.d>
 const outs=a=>a.filter(x=>x.kind==='out');
 function savedOf(list){let v=0;for(const x of list){if(x.kind==='in')for(const a of x.allocs||[])v+=a.amt||0;else if(x.kind==='move'){if(x.op==='in')v+=x.amt;else if(x.op==='out')v-=x.amt}}return v}
 function monthRange(y,m){return [new Date(y,m,1),new Date(y,m+1,0)]}
+function lastClose(c,D){if(!okDay(c.close))return null;for(let k=0;k<3;k++){const y=D.getFullYear(),m=D.getMonth()-k,dm=new Date(y,m+1,0).getDate(),cd=new Date(y,m,Math.min(c.close,dm));if(cd<=addDays(D,-10))return cd}return null}
+function billedOn(c,D){const cd=lastClose(c,D);if(!cd)return null;const ck=dkey(cd),after=sum(state.tx.filter(x=>x.kind==='out'&&x.pay==='card'&&cardOf(x).id===c.id&&x.d>ck),x=>x.amt);return Math.max(0,(c.amount||0)-after)}
 function cardLow(t){
   const o=[];for(const c of state.cards){if(!c.limit)continue;const left=c.limit-(c.amount||0);if(left>=Math.max(15000,c.limit*0.15))continue;
     const D=okDay(c.day)?nextAfter(c.day,addDays(t,-1)):null;let tip;
-    if(D&&(D-t)<=5*864e5)tip=`${md(D)}の引き落としのあと、数日で枠が戻る`;
+    if(D&&(D-t)<=5*864e5){const bl=billedOn(c,D);
+      if(bl!=null&&bl<Math.max(5000,(c.amount||0)*0.2)){const D2=nextAfter(c.day,D),alt=state.cards.filter(o=>o.id!==c.id&&o.limit&&o.limit-(o.amount||0)>=15000).sort((a,b)=>(b.limit-(b.amount||0))-(a.limit-(a.amount||0)))[0];
+        tip=`${md(D)}の引き落としは前の月の分だけで、枠はほとんど戻らない。戻るのは${md(D2)}の引き落としのあと${alt?`。それまでは${cardNm(alt)}を使おう（残り枠${yen(alt.limit-(alt.amount||0))}）`:''}`}
+      else tip=`${md(D)}の引き落としのあと、数日で枠が戻る`}
     else if(c.kind==='paypay')tip='PayPayマネーかポイントをカード代に充てると、すぐ枠が戻る（毎月12日ごろ〜20日ごろにできる）';
     else if(D){const dl=addDays(D,-15);tip=t<=dl?`${md(dl)}までに振り込めば、${md(D)}の引き落としから引かれる（振込手数料がかかる）`:`振り込むと1〜2日で枠が戻る。${md(D)}の引き落としには間に合わず、その次の分から引かれる`}
     else tip='振り込むと枠が戻る（振込手数料がかかる）';
@@ -2125,7 +2123,7 @@ document.addEventListener('keydown',e=>{if(!SH||SH.kind!=='add'||!AD)return;if(e
 
 go(location.hash.slice(1));
 renderAll();
-if(bootRaw&&state&&state.onboarded&&!(bootRaw.mig&&bootRaw.mig.v61&&bootRaw.mig.fix1204))saveLocal();bootRaw=null;
+if(bootRaw&&state&&state.onboarded&&!(bootRaw.mig&&bootRaw.mig.v61))saveLocal();bootRaw=null;
 connect();
 try{const fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap';fl.onload=()=>{redrawCharts()};document.head.appendChild(fl)}catch(e){}
 }
